@@ -1,0 +1,27 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation PBI_QueryOrder = ["ServerName","DatabaseName","platform account_balances_daily","platform account_managers","platform accounts","platform clients","platform countries","platform desks","platform instruments","platform trades","platform transactions","country_spellings","tidewell 2026-11"]
+
+ref table 'platform account_balances_daily'
+ref table 'platform account_managers'
+ref table 'platform accounts'
+ref table 'platform clients'
+ref table 'platform countries'
+ref table 'platform desks'
+ref table 'platform instruments'
+ref table 'platform trades'
+ref table 'platform transactions'
+
+ref cultureInfo en-US
+

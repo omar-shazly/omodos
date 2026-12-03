@@ -1,0 +1,64 @@
+/// PostgreSQL server
+expression ServerName =
+		let
+		    Source = "localhost" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+		in
+		    Source
+	lineageTag: 5cf43839-d4c0-4a8a-b491-935b273f6463
+
+	annotation PBI_ResultType = Text
+
+/// PostgreSQL database
+expression DatabaseName =
+		let
+		    Source = "omodos" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+		in
+		    Source
+	lineageTag: 2aded680-8941-4c27-ae99-15c21c1f0d14
+
+	annotation PBI_ResultType = Text
+
+expression country_spellings =
+		let
+		    Countries = #"platform countries",
+		    // each two-letter code, as written (DE, IT, ...)
+		    ByCode = Table.FromColumns(
+		        {Countries[country_code], Countries[country_code]},
+		        {"spelling", "country_code"}
+		    ),
+		    // each English name in capitals (GERMANY, ITALY, ...)
+		    ByName = Table.FromColumns(
+		        {List.Transform(Countries[country_name], Text.Upper), Countries[country_code]},
+		        {"spelling", "country_code"}
+		    ),
+		    // local-language names found in the CRM data
+		    ByLocalName = #table(
+		        {"spelling", "country_code"},
+		        {
+		            {"DEUTSCHLAND", "DE"}, {"ÖSTERREICH", "AT"}, {"NEDERLAND", "NL"},
+		            {"BELGIQUE", "BE"}, {"SVERIGE", "SE"}, {"ITALIA", "IT"},
+		            {"ESPAÑA", "ES"}, {"ELLADA", "GR"}, {"KYPROS", "CY"},
+		            {"POLSKA", "PL"}, {"ČESKO", "CZ"}, {"ROMÂNIA", "RO"}
+		        }
+		    ),
+		    // stack the three lists into one table
+		    Combined = Table.Combine({ByCode, ByName, ByLocalName}),
+		    Typed = Table.TransformColumnTypes(Combined, {{"spelling", type text}, {"country_code", type text}})
+		in
+		    Typed
+	lineageTag: 29a557e0-03bf-4e54-ae3e-09f36c6c8c80
+
+	annotation PBI_ResultType = Table
+
+expression 'tidewell 2026-11' =
+		let
+		  Source = Csv.Document(File.Contents("C:\PowerBI\Omodos\data\payments\tidewell\Tidewell_Omodos_2026-11.csv"), [Delimiter = ";", Columns = 9, QuoteStyle = QuoteStyle.None]),
+		  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		  #"Replaced value" = Table.ReplaceValue(#"Promoted headers", "n/a", "0", Replacer.ReplaceValue, {"Fee"}),
+		  #"Changed column type with locale" = Table.TransformColumnTypes(#"Replaced value", {{"Date", type datetime}, {"Amount", type number}, {"Fee", type number}}, "en-GB")
+		in
+		  #"Changed column type with locale"
+	lineageTag: 0a18c38f-7405-4e86-adea-7fc7b139d069
+
+	annotation PBI_ResultType = Table
+

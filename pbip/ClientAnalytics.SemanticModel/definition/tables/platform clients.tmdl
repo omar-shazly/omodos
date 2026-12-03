@@ -1,0 +1,89 @@
+table 'platform clients'
+	lineageTag: f3b030ad-e7d2-44f1-be5d-02159b7ddc01
+
+	column client_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b916c8a-e678-4a48-a2ba-13564890f15b
+		summarizeBy: sum
+		sourceColumn: client_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_name
+		dataType: string
+		lineageTag: cb6075db-d45f-47d2-9215-7ff70266b98f
+		summarizeBy: none
+		sourceColumn: first_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_name
+		dataType: string
+		lineageTag: bbd95b8a-94c7-459e-94c8-073333811420
+		summarizeBy: none
+		sourceColumn: last_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column email
+		dataType: string
+		lineageTag: 08d26705-16a6-4650-84ff-08eb04e2c7d5
+		summarizeBy: none
+		sourceColumn: email
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_of_birth
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f284187c-83ec-4774-a2fe-8c239029ad8a
+		summarizeBy: none
+		sourceColumn: date_of_birth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column acquisition_channel
+		dataType: string
+		lineageTag: 27080bc3-21a7-4712-bf01-9105afb5133d
+		summarizeBy: none
+		sourceColumn: acquisition_channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column registered_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bc76f2f0-4d88-4f27-a0c7-0aa20b9931cd
+		summarizeBy: none
+		sourceColumn: registered_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_code
+		dataType: string
+		lineageTag: f02d7426-b217-430a-8890-98f685e31351
+		summarizeBy: none
+		sourceColumn: country_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'platform clients' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "clients"]}[Data],
+				  #"Trimmed text" = Table.TransformColumns(#"Navigation 1", {{"first_name", each Text.Trim(_), type nullable text}, {"last_name", each Text.Trim(_), type nullable text}, {"email", each Text.Trim(_), type nullable text}, {"country", each Text.Trim(_), type nullable text}, {"acquisition_channel", each Text.Trim(_), type nullable text}}),
+				  #"Removed duplicates" = Table.Distinct(#"Trimmed text", {"client_id", "first_name", "last_name", "email", "date_of_birth", "country", "acquisition_channel", "registered_at"}),
+				  #"Uppercased text" = Table.TransformColumns(#"Removed duplicates", {{"country", each Text.Upper(_), type nullable text}}),
+				  #"Merged queries" = Table.NestedJoin(#"Uppercased text", {"country"}, country_spellings, {"spelling"}, "country_spellings", JoinKind.LeftOuter),
+				  #"Expanded country_spellings" = Table.ExpandTableColumn(#"Merged queries", "country_spellings", {"country_code"}, {"country_code"}),
+				  #"Removed columns" = Table.RemoveColumns(#"Expanded country_spellings", {"country"})
+				in
+				  #"Removed columns"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case brief – Omodos Markets | Omar Shazly</title>
+<meta name="description" content="The case behind the Power BI portfolio: Omodos Markets Ltd, a fictional online broker in Limassol. Its teams, its data sources and the questions the reports answer. All data is synthetic.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Omodos Markets Ltd</a>
+<div class="byline">Omar Shazly · Power BI Portfolio</div>
+<nav><a href="../">Overview</a><a href="./" aria-current="page">Case brief</a><a href="../client-analytics/">Client Analytics</a><a href="../finance-pack/">Finance Pack</a><a href="../coverage/">Skills coverage</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+  <div class="fictional"><strong>Fictional case.</strong> The company, its people, systems and data are invented for this portfolio. Any resemblance to a real firm is coincidental. All data is synthetic.</div>
+  <h1>Case brief: Omodos Markets Ltd</h1>
+  <p class="lede">An online broker in Limassol that has grown faster than its reporting. Each team pulls its own numbers from a different system, and no two teams agree on how many active clients the firm has.</p>
+
+  <h2 id="company">1. The company</h2>
+  <p>Omodos Markets Ltd is a fictional broker based in Limassol, Cyprus. Clients across Europe use its web and mobile platform to trade contracts for difference (CFDs) on currencies, stock indices, commodities and shares.</p>
+  <p>A client registers, passes an identity check and makes a first deposit through one of three payment providers. From then on the client trades, deposits more and withdraws. Omodos earns from the spread on each trade, from commissions and from overnight swap charges. Account managers, grouped into desks, look after clients once they have deposited.</p>
+  <p>Brokers, fintech and payment companies employ many of Cyprus's BI analysts, so the case uses the measures those firms track: conversion to first deposit, payment approval rates, revenue per active trader, retention and client balances.</p>
+
+  <h2 id="teams">2. Who uses the reports, and what they need to know</h2>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Team</th><th scope="col">Questions</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Management</th><td>Are we growing? How are registrations, first-time depositors, net deposits, revenue and active traders moving against last year?</td></tr>
+        <tr><th scope="row">Onboarding</th><td>Where do new clients drop out between registration, identity check and first deposit, and in which countries and channels?</td></tr>
+        <tr><th scope="row">Payments</th><td>Which provider approves the most deposits, at what fee, for which countries and currencies? Where are declines rising?</td></tr>
+        <tr><th scope="row">Dealing</th><td>Which instruments and client groups drive revenue from spreads, commissions and swaps?</td></tr>
+        <tr><th scope="row">Account managers and desk heads</th><td>How are my clients doing: balances, activity, and who is likely to stop trading? Each account manager may see only their own clients.</td></tr>
+        <tr><th scope="row">Finance</th><td>How do revenue and costs compare with the budget, and how much client money does the firm hold at each month end?</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="data">3. Where the data comes from</h2>
+  <p>Five sources, each in the shape a real broker's data arrives in. All of it is synthetic.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Source</th><th scope="col">Format</th><th scope="col">What it holds</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Trading platform</th><td>PostgreSQL database</td><td>Clients, accounts, account managers and desks, instruments, trades, deposits and withdrawals, daily account balances</td></tr>
+        <tr><th scope="row">Payment providers</th><td>A folder of monthly CSV exports</td><td>Every deposit attempt with each of the three providers: approved or declined, fee, currency</td></tr>
+        <tr><th scope="row">Marketing and finance workbook</th><td>Excel</td><td>Marketing spend by channel and month, and the finance budget by month, both laid out with months across the columns</td></tr>
+        <tr><th scope="row">Identity-check vendor</th><td>JSON export</td><td>Nested onboarding events: document uploads, checks passed and failed, approvals</td></tr>
+        <tr><th scope="row">Exchange rates</th><td>CSV</td><td>Daily rates for converting every amount to euros</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>The data has the problems real exports have</h3>
+  <p>Defects are planted on purpose, so the data preparation can show how each one is found and fixed: missing and inconsistent country names, duplicate client rows, text in a numeric column, dates in two formats, trailing spaces, an account with no client, and a few impossible amounts.</p>
+
+  <h2 id="built">4. What gets built</h2>
+  <ul class="parts">
+    <li><span class="num">1</span><div class="body"><a class="title" href="../client-analytics/">Client Analytics</a><span class="status progress">In progress</span><div class="desc">Answers the management, onboarding, payments, dealing and account-manager questions. Data preparation in Power Query, a star-schema semantic model with DAX measures, a multi-page report, and a secured app in the Power BI service.</div></div></li>
+    <li><span class="num">2</span><div class="body"><a class="title" href="../finance-pack/">Finance Pack</a><span class="status planned">Planned</span><div class="desc">Answers the finance questions. A composite model on the published Client Analytics semantic model plus the Excel budget, and a paginated monthly client statement.</div></div></li>
+  </ul>
+
+  <div class="pager"><a href="../">← Overview</a><a href="../client-analytics/">Next: Client Analytics →</a></div>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Omodos Markets Ltd is a fictional company. All names, people and figures are made up, and all data is synthetic.</p>
+  <p>Built and maintained by Omar Shazly, 2026.</p>
+</div></footer>
+</body>
+</html>

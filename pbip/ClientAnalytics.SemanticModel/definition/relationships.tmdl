@@ -1,0 +1,28 @@
+relationship AutoDetected_41caf870-9080-49ba-9324-c5c3aef03e9d
+	fromColumn: 'platform account_balances_daily'.account_id
+	toColumn: 'platform accounts'.account_id
+
+relationship AutoDetected_401e5380-d286-4229-93e9-852b2402c6d0
+	fromColumn: 'platform trades'.account_id
+	toColumn: 'platform accounts'.account_id
+
+relationship AutoDetected_a3889513-1a35-4a2e-ad64-fe6c6edff992
+	fromColumn: 'platform transactions'.account_id
+	toColumn: 'platform accounts'.account_id
+
+relationship AutoDetected_dfbca0c3-e249-4881-9720-64109753a40c
+	fromColumn: 'platform accounts'.manager_id
+	toColumn: 'platform account_managers'.manager_id
+
+relationship AutoDetected_900c62bc-d59b-4462-a3eb-0034ded6747d
+	fromColumn: 'platform account_managers'.desk_id
+	toColumn: 'platform desks'.desk_id
+
+relationship AutoDetected_f6dbbca4-d17d-44bf-add3-9a9bce28295b
+	fromColumn: 'platform trades'.instrument_id
+	toColumn: 'platform instruments'.instrument_id
+
+relationship AutoDetected_6ce6220a-11c9-404c-aca0-78945540bac5
+	fromColumn: 'platform clients'.country_code
+	toColumn: 'platform countries'.country_code
+

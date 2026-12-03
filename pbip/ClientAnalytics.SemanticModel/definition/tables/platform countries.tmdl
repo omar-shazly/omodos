@@ -1,0 +1,38 @@
+table 'platform countries'
+	lineageTag: 0a1b6160-ff0f-4ebb-a75e-9d2edb5ca87b
+
+	column country_code
+		dataType: string
+		lineageTag: 8e162ee5-7877-4d55-b514-3b27b35fb2bf
+		summarizeBy: none
+		sourceColumn: country_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_name
+		dataType: string
+		lineageTag: fd8d79cc-589c-48e5-892a-96a7af7c87ba
+		summarizeBy: none
+		sourceColumn: country_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: a561b883-9d0d-4394-b23c-8c3b47ff99ae
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'platform countries' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "countries"]}[Data]
+				in
+				  #"Navigation 1"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,100 @@
+table 'platform transactions'
+	lineageTag: 6faa5b48-0f15-4dac-81ed-53340d0619fb
+
+	column transaction_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 50b3f5cf-c5a5-42ef-ac1f-bd51688ac58c
+		summarizeBy: sum
+		sourceColumn: transaction_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: int64
+		formatString: 0
+		lineageTag: d43bc88b-5131-463d-8ab5-d3bf16092aa1
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column transaction_type
+		dataType: string
+		lineageTag: 6d3a47fa-fbe6-43c8-8838-197f81b3f806
+		summarizeBy: none
+		sourceColumn: transaction_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column amount
+		dataType: double
+		lineageTag: 11e53c9f-d672-4b3e-91b8-c7a69d6888e2
+		summarizeBy: sum
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column currency
+		dataType: string
+		lineageTag: e1748094-769f-4502-bff9-53323de6b142
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_method
+		dataType: string
+		lineageTag: aadf0fe3-a53f-4cfa-9568-5022c00df6c3
+		summarizeBy: none
+		sourceColumn: payment_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_provider
+		dataType: string
+		lineageTag: 37f389fe-9255-49d9-b2fe-c1a3b6906aee
+		summarizeBy: none
+		sourceColumn: payment_provider
+
+		annotation SummarizationSetBy = Automatic
+
+	column provider_reference
+		dataType: string
+		lineageTag: 341dcfc5-10ac-4e67-b0bc-71db938edace
+		summarizeBy: none
+		sourceColumn: provider_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: 93a77abe-eb45-4e59-b45a-6fdf5a6f284c
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column created_at
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1cd3ebf7-62bf-42d0-80db-3c824c2a43e9
+		summarizeBy: none
+		sourceColumn: created_at
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'platform transactions' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "transactions"]}[Data],
+				  #"Kept valid amounts" = Table.SelectRows(#"Navigation 1", each [amount] > 0 and [amount] < 1000000)
+				in
+				  #"Kept valid amounts"
+
+	annotation PBI_ResultType = Table
+

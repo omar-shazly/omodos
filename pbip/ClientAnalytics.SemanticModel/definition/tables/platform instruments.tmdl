@@ -1,0 +1,64 @@
+table 'platform instruments'
+	lineageTag: 31cdba2b-ae40-4239-be14-0a6661e5d31f
+
+	column instrument_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7b89cfd6-0493-4d4c-bfdf-adfa9ea629a1
+		summarizeBy: none
+		sourceColumn: instrument_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column symbol
+		dataType: string
+		lineageTag: aa7d4443-0d61-42c0-a8be-da15e0a252ad
+		summarizeBy: none
+		sourceColumn: symbol
+
+		annotation SummarizationSetBy = Automatic
+
+	column instrument_name
+		dataType: string
+		lineageTag: 689acfc7-e2bd-4a10-82c7-cc5037ed4ef1
+		summarizeBy: none
+		sourceColumn: instrument_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column asset_class
+		dataType: string
+		lineageTag: affa044c-51a4-4b4d-a149-dc0ceb86a490
+		summarizeBy: none
+		sourceColumn: asset_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column quote_currency
+		dataType: string
+		lineageTag: 5a2e8a18-766e-4555-84a5-716326afc1c0
+		summarizeBy: none
+		sourceColumn: quote_currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_size
+		dataType: int64
+		formatString: 0
+		lineageTag: c0d308de-919e-4c06-a56e-a33253c41581
+		summarizeBy: none
+		sourceColumn: contract_size
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'platform instruments' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "instruments"]}[Data]
+				in
+				  #"Navigation 1"
+
+	annotation PBI_ResultType = Table
+

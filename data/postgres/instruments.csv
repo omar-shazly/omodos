@@ -1,0 +1,33 @@
+instrument_id,symbol,instrument_name,asset_class,quote_currency,contract_size
+1,EURUSD,Euro vs US dollar,Forex,USD,100000
+2,GBPUSD,British pound vs US dollar,Forex,USD,100000
+3,USDJPY,US dollar vs Japanese yen,Forex,JPY,100000
+4,USDCHF,US dollar vs Swiss franc,Forex,CHF,100000
+5,AUDUSD,Australian dollar vs US dollar,Forex,USD,100000
+6,USDCAD,US dollar vs Canadian dollar,Forex,CAD,100000
+7,EURGBP,Euro vs British pound,Forex,GBP,100000
+8,EURJPY,Euro vs Japanese yen,Forex,JPY,100000
+9,EURCHF,Euro vs Swiss franc,Forex,CHF,100000
+10,USDPLN,US dollar vs Polish zloty,Forex,PLN,100000
+11,NZDUSD,New Zealand dollar vs US dollar,Forex,USD,100000
+12,US500,US 500 index,Indices,USD,10
+13,US100,US Tech 100 index,Indices,USD,10
+14,US30,US 30 index,Indices,USD,1
+15,GER40,Germany 40 index,Indices,EUR,10
+16,UK100,UK 100 index,Indices,GBP,10
+17,EU50,Euro 50 index,Indices,EUR,10
+18,FRA40,France 40 index,Indices,EUR,10
+19,JP225,Japan 225 index,Indices,JPY,100
+20,XAUUSD,Gold vs US dollar,Commodities,USD,100
+21,XAGUSD,Silver vs US dollar,Commodities,USD,5000
+22,USOIL,WTI crude oil,Commodities,USD,1000
+23,UKOIL,Brent crude oil,Commodities,USD,1000
+24,NATGAS,Natural gas,Commodities,USD,10000
+25,VLMR,Velmora Motors,Shares,USD,100
+26,QLLN,Quillon Semiconductors,Shares,USD,100
+27,BRNT,Brantis Pharma,Shares,EUR,100
+28,CRVN,Corvane Bank,Shares,EUR,100
+29,ARDS,Ardentis Energy,Shares,EUR,100
+30,LMTR,Lumetra Retail,Shares,USD,100
+31,NXVA,Nexova Cloud,Shares,USD,100
+32,SDRF,Sundrell Foods,Shares,EUR,100

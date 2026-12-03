@@ -1,0 +1,12 @@
+id,reference,timestamp,amount,currency,state,failure_reason,fee_amount,fee_currency,funding_source
+e1300571-dbca-d843-5f6d-a6c758be3591,OMD-DEP-1000189,2025-02-02 13:27:37,150.00,USD,success,,3.49,EUR,open_banking
+8be80cfd-ec71-def8-fa28-e0f6d62373f6,OMD-DEP-1000358,2025-02-03 03:08:28,100.00,USD,success,,2.32,EUR,wallet
+b19fc1af-9064-b277-ef5c-58eb97b20782,OMD-DEP-1000503,2025-02-12 05:11:25,4300.00,PLN,success,,23.98,EUR,open_banking
+b312cf30-97c2-cdad-6755-813d9adb165c,OMD-DEP-1000294,2025-02-15 15:59:41,1740.00,EUR,success,,41.76,EUR,open_banking
+2a8d1f2b-7ba7-08c6-1fc0-bceb53dcb2b9,OMD-DEP-1000052,2025-02-18 14:26:03,200.00,EUR,success,,4.80,EUR,wallet
+32981cce-4158-f1fd-0afc-b3020d27c9b2,OMD-DEP-1000136,2025-02-19 17:43:20,150.00,EUR,success,,3.60,EUR,wallet
+2dba4b11-5ba3-e726-a639-ef11f449434b,OMD-DEP-1000505,2025-02-20 04:38:38,5000.00,EUR,success,,120.00,EUR,wallet
+b4aabd12-5279-2bfb-99b0-dc414ca3a8a0,OMD-DEP-1000336,2025-02-21 14:20:33,500.00,EUR,success,,12.00,EUR,wallet
+34be1e21-e43b-3c6a-a2df-076a1c599549,OMD-DEP-1000295,2025-02-23 19:23:44,110.00,EUR,success,,2.64,EUR,wallet
+0e4be06a-5eb3-b004-9546-14d19b862185,OMD-DEP-1000626,2025-02-25 10:41:17,250.00,EUR,success,,6.00,EUR,wallet
+7a64501c-a119-508e-2085-a2f51a174e96,OMD-DEP-1000514,2025-02-27 21:14:17,250.00,EUR,success,,6.00,EUR,open_banking

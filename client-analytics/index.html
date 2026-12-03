@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Analytics – Omodos Markets | Omar Shazly</title>
+<meta name="description" content="Client Analytics: an end-to-end Power BI project for a fictional online broker, from PostgreSQL and file sources to a secured app in the Power BI service. All data is synthetic.">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site"><div class="wrap">
+<a class="brand" href="../">Omodos Markets Ltd</a>
+<div class="byline">Omar Shazly · Power BI Portfolio</div>
+<nav><a href="../">Overview</a><a href="../case/">Case brief</a><a href="./" aria-current="page">Client Analytics</a><a href="../finance-pack/">Finance Pack</a><a href="../coverage/">Skills coverage</a></nav>
+</div></header>
+
+<main id="main"><div class="wrap">
+  <div class="fictional"><strong>Fictional case.</strong> The company, its people, systems and data are invented for this portfolio. Any resemblance to a real firm is coincidental. All data is synthetic.</div>
+  <h1>Client Analytics</h1>
+  <p class="lede">One semantic model and a multi-page report that follow Omodos's clients from registration to deposits, trading and retention, then publish them to the Power BI service with each account manager limited to their own clients.</p>
+  <div class="callout"><strong>Status:</strong> data preparation in progress: the connection, profiling and cleaning are done; transformation and the star schema come next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
+
+  <h2 id="prepare">1. Data preparation <span class="status progress">In progress</span></h2>
+  <p>Connecting Power BI to the PostgreSQL trading database, the payment-provider CSV folder, the Excel workbook and the JSON feed; profiling and cleaning the planted defects; and shaping the result into fact and dimension tables in Power Query.</p>
+
+  <h3 id="connect">Connecting to the trading database</h3>
+  <p>The trading platform's data sits in a PostgreSQL database, <code>omodos</code>: nine tables, from 3 desks to 141,013 daily account balances. It's built from CSV files by a <a href="https://github.com/omar-shazly/omodos/blob/main/data/postgres/load_omodos.sql">load script</a>. Power BI reaches it through its PostgreSQL database connector.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">Choice</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Storage mode</th><td>Import, for all nine tables</td><td>Microsoft's guidance is to import unless the data changes too often for scheduled refresh, is too large to import, or must stay at the source. About 220,000 rows that change once a day fit Import easily, and Import keeps every Power Query and DAX feature available for the cleaning and time intelligence ahead. Direct Lake would need the data in Fabric's OneLake.</td></tr>
+        <tr><th scope="row">Login</th><td>A read-only database role, <code>pbi_reader</code></td><td>Least privilege: the credentials Power BI stores can read the reporting schema and nothing else. The load script creates the role without a password, so none sits in the repository.</td></tr>
+        <tr><th scope="row">Server and database</th><td>Two text parameters, <code>ServerName</code> and <code>DatabaseName</code></td><td>Every query takes its source from the parameters, so moving the model to another server is a change in one place, in Desktop or later in the semantic model's settings in the Power BI service.</td></tr>
+        <tr><th scope="row">Privacy level</th><td>Organizational</td><td>Internal company data. Power Query may combine it with the other organizational sources (the payment exports and the workbook come next), but never send it to a public one.</td></tr>
+        <tr><th scope="row">Encryption</th><td>Off, local only</td><td>The database runs on the same laptop and has no SSL certificate. A shared server would need an encrypted connection.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Each table's query starts the same way. The first step returns a navigation table of everything the login can see; the second picks one table by schema and name:</p>
+<pre><code>let
+    Source = PostgreSQL.Database(ServerName, DatabaseName),
+    #"Navigation 1" = Source{[Schema = "platform", Item = "trades"]}[Data]
+in
+    #"Navigation 1"</code></pre>
+  <figure>
+    <img src="../assets/img/client-analytics/parameters-and-source.png" width="1600" height="946" alt="Power Query Editor. The Queries pane lists two parameters, ServerName set to localhost and DatabaseName set to omodos, above nine queries named after the platform tables. The formula bar shows PostgreSQL.Database(ServerName, DatabaseName), and the grid shows the navigation table: one row for each of the nine tables in the platform schema." loading="lazy">
+    <figcaption>The two parameters at the top of the Queries pane, and the Source step that uses them. The grid is the navigation table: one row per table in the <code>platform</code> schema.</figcaption>
+  </figure>
+  <figure class="narrow">
+    <img src="../assets/img/client-analytics/data-source-permissions.png" width="598" height="783" alt="The Edit Permissions dialog for the data source localhost;omodos. Credentials type is Database, Encrypt connections is unticked, and Privacy Level is set to Organizational." loading="lazy">
+    <figcaption>Data source settings for <code>localhost;omodos</code>: database credentials, an unencrypted local connection and the Organizational privacy level. Credentials stay on the computer and never go into the project file.</figcaption>
+  </figure>
+  <h3 id="clean">Profiling and cleaning</h3>
+  <p>Before changing anything, each table was profiled in Power Query with column quality, column distribution and column profile, switched from the default first 1,000 rows to the entire data set. Profiling turned up eight problems across the CRM tables and one payment provider's export. Each is fixed in Power Query, because Power BI reads a read-only reporting copy, and each comes with the fix that belongs at the source.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Problem</th><th scope="col">How profiling showed it</th><th scope="col">Fix in Power Query</th><th scope="col">Fix at the source</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Clients loaded twice</th><td><code>client_id</code>: 2,407 rows, 2,399 distinct values, 2,391 unique. Eight clients appear twice, as identical rows.</td><td>Removed rows that are identical in every column: 2,399 clients, one row each.</td><td>Find the sync step that writes clients twice; make <code>client_id</code> the table's primary key.</td></tr>
+        <tr><th scope="row">Country typed freely</th><td><code>country</code>: 60 spellings for 16 countries after trimming, from ISO codes and lower case to local names such as Deutschland and Kypros. 46 clients left it blank.</td><td>Trimmed, upper-cased and merged with a 44-row lookup of spellings, giving one clean <code>country_code</code>. The blanks will map to an Unknown country in the model.</td><td>A country drop-down on the registration form, a foreign key to the countries table, and a one-off correction of existing rows.</td></tr>
+        <tr><th scope="row">Spaces at the end of text</th><td><code>acquisition_channel</code>: 11 distinct values for 6 channels.</td><td>Trimmed every text column: 6 channels.</td><td>Trim text when it's saved.</td></tr>
+        <tr><th scope="row">Impossible deposits</th><td><code>amount</code>: a minimum of −1,000, two zeros, and a maximum of 999,999,999.99 against a largest real deposit of 121,900. None of the five references appears in any provider's export.</td><td>Kept amounts above 0 and below 1,000,000 in a step named <code>Kept valid amounts</code>: 4,485 transactions.</td><td>Reject amounts that aren't positive, and investigate the five records.</td></tr>
+        <tr><th scope="row">An account with no client</th><td><code>client_id</code> in accounts: a maximum of 199,999, while client IDs end at 102,400. The account has 14 transactions and 53 trades.</td><td>Kept. The model will link it to an Unknown client, so its money and trades still count.</td><td>A foreign key from accounts to clients.</td></tr>
+        <tr><th scope="row">Day-first dates in a provider file</th><td>Tidewell's <code>Date</code>: automatic type detection used the computer's month-first regional format, failed on dates such as 13/11/2026 and left the column as text.</td><td>Changed the type using the English (United Kingdom) locale: every date falls in November 2026, as it should.</td><td>Ask Tidewell for ISO 8601 dates (2026-11-13).</td></tr>
+        <tr><th scope="row">Codes read as numbers</th><td>Tidewell's <code>ReasonCode</code>: detection turned the card-network code 05 into the number 5.</td><td>Kept as text.</td><td>None needed: the file is right, the guess was wrong.</td></tr>
+        <tr><th scope="row">Text in a numeric column</th><td>Tidewell's <code>Fee</code>: <code>n/a</code> on every declined attempt. Converting to a number left 22% of the cells as errors.</td><td>Replaced <code>n/a</code> with 0 before the type change: 100% valid.</td><td>Ask Tidewell to write 0 on declined attempts.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">Choice</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Duplicate clients</th><td>Remove rows identical in every column, not every row that repeats a <code>client_id</code></td><td>Microsoft's documentation warns that there's no guarantee which copy of a duplicate is kept. Removing only identical rows loses nothing. If two different versions of a client ever arrive, both stay, the model refuses the duplicate key at refresh, and someone investigates instead of one version being dropped at random.</td></tr>
+        <tr><th scope="row">Country</th><td>A lookup of spellings, merged into clients</td><td>One table of 44 spellings is easier to read and maintain than dozens of replace steps, and a new spelling needs one more row. Merges are case-sensitive, so both sides are upper-cased first. Fuzzy matching can't link DE or Kypros to a country and can pick the wrong one.</td></tr>
+        <tr><th scope="row">Impossible amounts</th><td>Filtered out, not flagged</td><td>A flag column would leave every future measure responsible for excluding them. The provider has no record of these deposits, and the rule is spelled out in the step's name.</td></tr>
+        <tr><th scope="row">Tidewell <code>n/a</code> fees</th><td>0, not blank</td><td>A declined attempt carries no fee, and Pelorus already reports declines as 0.00, so 0 keeps the providers comparable. Replacing only this known placeholder before the type change keeps any new, unexpected value visible as an error, which Replace errors would hide.</td></tr>
+        <tr><th scope="row">Tidewell column types</th><td>Set by hand, with the file's own locale</td><td>Automatic detection guesses from the first 200 rows using the computer's regional format. Explicit types with English (United Kingdom) read the file the way it was written, and keep codes as text.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The country lookup is a small query of its own, built from the countries table plus the local-language spellings found in the data. Its load is switched off, so it shapes the clients table without becoming a table in the model:</p>
+<pre><code>let
+    Countries = #"platform countries",
+    // each two-letter code, as written (DE, IT, ...)
+    ByCode = Table.FromColumns(
+        {Countries[country_code], Countries[country_code]},
+        {"spelling", "country_code"}
+    ),
+    // each English name in capitals (GERMANY, ITALY, ...)
+    ByName = Table.FromColumns(
+        {List.Transform(Countries[country_name], Text.Upper), Countries[country_code]},
+        {"spelling", "country_code"}
+    ),
+    // local-language names found in the CRM data
+    ByLocalName = #table(
+        {"spelling", "country_code"},
+        {
+            {"DEUTSCHLAND", "DE"}, {"ÖSTERREICH", "AT"}, {"NEDERLAND", "NL"},
+            {"BELGIQUE", "BE"}, {"SVERIGE", "SE"}, {"ITALIA", "IT"},
+            {"ESPAÑA", "ES"}, {"ELLADA", "GR"}, {"KYPROS", "CY"},
+            {"POLSKA", "PL"}, {"ČESKO", "CZ"}, {"ROMÂNIA", "RO"}
+        }
+    ),
+    // stack the three lists into one table
+    Combined = Table.Combine({ByCode, ByName, ByLocalName}),
+    Typed = Table.TransformColumnTypes(Combined, {{"spelling", type text}, {"country_code", type text}})
+in
+    Typed</code></pre>
+  <p>In the clients query, three steps use it: upper-case the country, join to the lookup with a left outer join (every client kept), and bring back only the code:</p>
+<pre><code>#"Uppercased text" = Table.TransformColumns(#"Removed duplicates", {{"country", each Text.Upper(_), type nullable text}}),
+#"Merged queries" = Table.NestedJoin(#"Uppercased text", {"country"}, country_spellings, {"spelling"}, "country_spellings", JoinKind.LeftOuter),
+#"Expanded country_spellings" = Table.ExpandTableColumn(#"Merged queries", "country_spellings", {"country_code"}, {"country_code"})</code></pre>
+  <p>The Tidewell export, one month of it for now. The fee placeholder is replaced while the column is still text, then three columns get their types with the file's locale; everything else stays text:</p>
+<pre><code>let
+    Source = Csv.Document(File.Contents("C:\PowerBI\Omodos\data\payments\tidewell\Tidewell_Omodos_2026-11.csv"), [Delimiter = ";", Columns = 9, QuoteStyle = QuoteStyle.None]),
+    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+    #"Replaced value" = Table.ReplaceValue(#"Promoted headers", "n/a", "0", Replacer.ReplaceValue, {"Fee"}),
+    #"Changed column type with locale" = Table.TransformColumnTypes(#"Replaced value", {{"Date", type datetime}, {"Amount", type number}, {"Fee", type number}}, "en-GB")
+in
+    #"Changed column type with locale"</code></pre>
+  <p>This query's load is off too: the next step reads every month from the Tidewell folder with these same steps.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/clients-client-id-profile.png"><img src="../assets/img/client-analytics/clients-client-id-profile.png" width="1600" height="885" alt="Power Query Editor with column quality and distribution under each column of the clients table. The column profile for client_id shows Count 2407, Distinct count 2399 and Unique count 2391, and its value distribution has eight taller bars on the left, one for each client ID that appears twice." loading="lazy"></a>
+    <figcaption>Before: <code>client_id</code> has 2,407 rows but 2,399 distinct values, and 2,391 of them appear once. The eight taller bars are the clients loaded twice.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/clients-country-code-after.png"><img src="../assets/img/client-analytics/clients-country-code-after.png" width="1600" height="881" alt="The cleaned clients table. The new country_code column shows 98% valid and 2% empty, and its profile shows Count 2399, Null count 46 and Distinct count 17, with a value distribution of two-letter codes led by DE, IT and ES." loading="lazy"></a>
+    <figcaption>After: 60 spellings became 16 two-letter codes. The 17th distinct value is blank, for the 46 clients with no country.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/transactions-amount-profile.png"><img src="../assets/img/client-analytics/transactions-amount-profile.png" width="1600" height="888" alt="The transactions table with the amount column selected. Its statistics show Count 4490, Zero count 2, Min -1000 and a Max cut off as 1000000 followed by an ellipsis." loading="lazy"></a>
+    <figcaption>The amount statistics give the impossible deposits away: a negative minimum, two zeros, and a maximum of 999,999,999.99.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/accounts-client-id-profile.png"><img src="../assets/img/client-analytics/accounts-client-id-profile.png" width="1600" height="939" alt="The accounts table with client_id selected. Its statistics show Min 100001 and Max 199999." loading="lazy"></a>
+    <figcaption>An account pointing to client 199,999, a client who doesn't exist: client IDs end at 102,400.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/tidewell-import-preview.png"><img src="../assets/img/client-analytics/tidewell-import-preview.png" width="1600" height="738" alt="The Preview file data window for Tidewell_Omodos_2026-11.csv, with semicolon as the delimiter and data type detection based on the first 200 rows. Date is detected as text, ReasonCode as a whole number showing 5 and 51, and Fee as text with values such as n/a and 1.00." loading="lazy"></a>
+    <figcaption>Before: what automatic type detection made of the Tidewell file. Date stays text, the code 05 becomes 5, and Fee is text because of <code>n/a</code>.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/tidewell-fee-after.png"><img src="../assets/img/client-analytics/tidewell-fee-after.png" width="1600" height="868" alt="The Tidewell query after cleaning. The formula bar shows Table.TransformColumnTypes with Date as datetime, Amount and Fee as number and the en-GB locale. Date shows 11/1/2026 values, ReasonCode is text, and the Fee profile shows 100% valid, Zero count 20, Min 0 and Max 99.9. Applied steps: Source, Promoted headers, Replaced value, Changed column type with locale." loading="lazy"></a>
+    <figcaption>After: dates read day-first, reason codes kept as text, and every fee a number, with 20 declined attempts at 0.</figcaption>
+  </figure>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data">synthetic data and load script</a></p>
+  <h2 id="model">2. Semantic model and DAX <span class="status planned">Planned</span></h2>
+  <p>A star schema with one date table and role-playing dates, measures for deposits, conversion, revenue, active traders and retention, semi-additive client balances, time intelligence through a calculation group, and performance tuning.</p>
+  <h2 id="report">3. Report <span class="status planned">Planned</span></h2>
+  <p>Executive overview, onboarding funnel, payments, trading and revenue, retention and cohorts, and a client detail page reached by drillthrough, with a mobile layout and accessibility checks.</p>
+  <h2 id="service">4. In the Power BI service <span class="status planned">Planned</span></h2>
+  <p>A workspace with roles, scheduled refresh through a gateway, dynamic row-level security, sensitivity labels, an app with audiences, a dashboard with alerts, and endorsement.</p>
+
+  <div class="pager"><a href="../case/">← Case brief</a><a href="../finance-pack/">Next: Finance Pack →</a></div>
+</div></main>
+
+<footer class="site"><div class="wrap">
+  <p>Omodos Markets Ltd is a fictional company. All names, people and figures are made up, and all data is synthetic.</p>
+  <p>Built and maintained by Omar Shazly, 2026.</p>
+</div></footer>
+</body>
+</html>

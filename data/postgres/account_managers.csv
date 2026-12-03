@@ -1,0 +1,13 @@
+manager_id,full_name,email,desk_id,start_date
+1,Katrin Vogel,katrin.vogel@omodos-markets.example,1,2022-03-01
+2,Henrik Dahl,henrik.dahl@omodos-markets.example,1,2023-09-04
+3,Lisa Brandt,lisa.brandt@omodos-markets.example,1,2024-01-08
+4,Tobias Hartmann,tobias.hartmann@omodos-markets.example,1,2025-06-02
+5,Elena Christou,elena.christou@omodos-markets.example,2,2021-11-01
+6,Marco Bellini,marco.bellini@omodos-markets.example,2,2023-02-13
+7,Sofia Andreou,sofia.andreou@omodos-markets.example,2,2024-05-06
+8,Javier Morales,javier.morales@omodos-markets.example,2,2026-02-02
+9,Marta Zielinska,marta.zielinska@omodos-markets.example,3,2022-07-04
+10,Pavel Horak,pavel.horak@omodos-markets.example,3,2023-10-02
+11,Andrei Stanciu,andrei.stanciu@omodos-markets.example,3,2024-09-02
+12,Agnes Kovacs,agnes.kovacs@omodos-markets.example,3,2025-03-03
