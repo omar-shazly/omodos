@@ -35,7 +35,9 @@ header.site {
 }
 header.site .wrap { padding-top: 14px; padding-bottom: 12px; }
 header.site .brand { display: block; font-size: 21px; font-weight: 700; line-height: 1.3; color: var(--ink); text-decoration: none; }
-header.site .byline { font-size: 15px; font-weight: 600; color: var(--muted); margin: 2px 0 8px; }
+header.site .byline { display: block; font-size: 15px; font-weight: 400; color: var(--muted); text-decoration: none; margin: 0 0 2px; }
+header.site .byline strong { font-weight: 700; white-space: nowrap; }
+header.site .brand { margin: 0 0 8px; }
 header.site nav a { margin-left: 16px; color: var(--muted); text-decoration: none; font-size: 15px; }
 header.site nav a:first-child { margin-left: 0; }
 header.site nav a:hover { color: var(--accent); }
