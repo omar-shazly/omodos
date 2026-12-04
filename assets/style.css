@@ -156,7 +156,8 @@ header.site nav a, header.site nav a:first-child { margin-left: 0; white-space: 
 .toc-title { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
 .toc ul { list-style: none; margin: 0; padding: 0; }
 .toc li { margin: 0; padding: 3px 0; line-height: 1.35; }
-.toc li.sub { padding-left: 14px; }
+.toc li.sec { padding-left: 12px; }
+.toc li.sub { padding-left: 24px; }
 .toc a { color: var(--muted); text-decoration: none; }
 .toc a:hover { color: var(--ink); }
 .toc a.active { color: var(--accent); font-weight: 600; }
@@ -167,3 +168,4 @@ header.site nav a, header.site nav a:first-child { margin-left: 0; white-space: 
     border: 0; border-right: 1px solid var(--line); border-radius: 0; padding: 0 14px 0 0; margin: 0;
   }
 }
+@media (max-width: 1259px) { .toc.single { display: none; } }
