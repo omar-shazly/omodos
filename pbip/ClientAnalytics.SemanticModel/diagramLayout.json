@@ -124,6 +124,58 @@
             "width": 234
           },
           "zIndex": 8
+        },
+        {
+          "location": {
+            "x": 2046.6659647598638,
+            "y": 335.53031531407794
+          },
+          "nodeIndex": "payments tidewell",
+          "nodeLineageTag": "44d661d2-0a11-4ba6-a62a-2912d8f7b2fd",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2280.6659647598635,
+            "y": 397.53031531407794
+          },
+          "nodeIndex": "KPI Targets",
+          "nodeLineageTag": "3b12dc79-1d76-4c06-b967-6ba7cb359709",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2564.6659647598635,
+            "y": 409.53031531407794
+          },
+          "nodeIndex": "Marketing Spend",
+          "nodeLineageTag": "58b757e5-cebb-4b38-a2e4-7e60d8543493",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2848.6659647598635,
+            "y": 337.53031531407794
+          },
+          "nodeIndex": "Onboarding Cases",
+          "nodeLineageTag": "207a5245-dceb-44e5-b197-11cfe519a1f6",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

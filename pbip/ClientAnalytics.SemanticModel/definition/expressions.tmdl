@@ -50,15 +50,74 @@ expression country_spellings =
 
 	annotation PBI_ResultType = Table
 
-expression 'tidewell 2026-11' =
+/// Folder that holds the Omodos data files
+expression DataFolder =
 		let
-		  Source = Csv.Document(File.Contents("C:\PowerBI\Omodos\data\payments\tidewell\Tidewell_Omodos_2026-11.csv"), [Delimiter = ";", Columns = 9, QuoteStyle = QuoteStyle.None]),
-		  #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-		  #"Replaced value" = Table.ReplaceValue(#"Promoted headers", "n/a", "0", Replacer.ReplaceValue, {"Fee"}),
-		  #"Changed column type with locale" = Table.TransformColumnTypes(#"Replaced value", {{"Date", type datetime}, {"Amount", type number}, {"Fee", type number}}, "en-GB")
+		    Source = "C:\PowerBI\Omodos\data\" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
 		in
-		  #"Changed column type with locale"
-	lineageTag: 0a18c38f-7405-4e86-adea-7fc7b139d069
+		    Source
+	lineageTag: 57db49bd-fc82-472b-b58f-edda99a7b157
+
+	annotation PBI_ResultType = Text
+
+expression Parameter1 = #"Sample File" meta [IsParameterQuery=true, BinaryIdentifier=#"Sample File", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 28f6a97b-730b-4db5-975a-1ff909a151fa
+	queryGroup: 'Tidewell Files\Helper Queries'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Sample File' =
+		let
+		    Source = Folder.Files(DataFolder & "payments\tidewell"),
+		    Navigation1 = Source{0}[Content]
+		in
+		    Navigation1
+	lineageTag: 2bbc88cd-26c9-4638-91d4-ee4f94a7628d
+	queryGroup: 'Tidewell Files\Helper Queries'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transform Sample File' =
+		let
+		    Source = Csv.Document(Parameter1,[Delimiter=";", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+		in
+		    #"Promoted Headers"
+	lineageTag: 29a8f99c-4107-4d67-a8e7-519912195ec9
+	queryGroup: 'Tidewell Files'
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Transform File' =
+		let
+		    Source = (Parameter1 as binary) => let
+		        Source = Csv.Document(Parameter1,[Delimiter=";", Columns=9, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		        #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true])
+		    in
+		        #"Promoted Headers"
+		in
+		    Source
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transform Sample File""}" ]
+	lineageTag: ef64158c-da73-4a8c-9491-505e7603097a
+	queryGroup: 'Tidewell Files\Helper Queries'
+
+	annotation PBI_ResultType = Function
+
+expression 'Tidewell Monthly Totals (check)' =
+		let
+		    Source = #"payments tidewell",
+		    #"Inserted Start of Month" = Table.AddColumn(Source, "Start of Month", each Date.StartOfMonth([Attempt Date]), type date),
+		    #"Renamed Columns" = Table.RenameColumns(#"Inserted Start of Month",{{"Start of Month", "Attempt Month"}}),
+		    #"Grouped Rows" = Table.Group(#"Renamed Columns", {"Attempt Month", "Currency", "Result"}, {{"Attempts", each Table.RowCount(_), Int64.Type}, {"Total Amount", each List.Sum([Amount]), type nullable number}, {"Total Fees", each List.Sum([Fee]), type nullable number}})
+		in
+		    #"Grouped Rows"
+	lineageTag: 6c4ff187-3b9d-43d4-bbf3-741b43d2ea18
+
+	annotation PBI_NavigationStepName = Navigation
 
 	annotation PBI_ResultType = Table
 

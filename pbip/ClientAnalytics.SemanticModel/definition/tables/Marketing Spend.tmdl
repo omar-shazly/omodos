@@ -1,0 +1,55 @@
+table 'Marketing Spend'
+	lineageTag: 58b757e5-cebb-4b38-a2e4-7e60d8543493
+
+	column Channel
+		dataType: string
+		lineageTag: 20f2b425-3236-4076-8dca-0ab188d098be
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 7977e421-0c8b-4644-acc2-5dedf07c35b0
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Spend
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 4fd3b125-f4a2-4495-a2e8-ac9c8bdd6d67
+		summarizeBy: sum
+		sourceColumn: Spend
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition 'Marketing Spend' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "excel\omodos_marketing_and_budget.xlsx"), null, true),
+				    #"Marketing spend_Sheet" = Source{[Item="Marketing spend",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(#"Marketing spend_Sheet",3),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Removed Top Rows", [PromoteAllScalars=true]),
+				    #"Filtered Rows" = Table.SelectRows(#"Promoted Headers", each ([Channel] <> "Total")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"Total"}),
+				    #"Unpivoted Other Columns" = Table.UnpivotOtherColumns(#"Removed Columns", {"Channel"}, "Attribute", "Value"),
+				    #"Replaced Value" = Table.ReplaceValue(#"Unpivoted Other Columns","tbc",null,Replacer.ReplaceValue,{"Value"}),
+				    #"Renamed Columns" = Table.RenameColumns(#"Replaced Value",{{"Attribute", "Month"}, {"Value", "Spend"}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Renamed Columns", {{"Month", type date}}, "en-GB"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"Spend", Currency.Type}, {"Channel", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

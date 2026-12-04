@@ -1,0 +1,62 @@
+table 'KPI Targets'
+	lineageTag: 3b12dc79-1d76-4c06-b967-6ba7cb359709
+
+	column Month
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 9e2bbe86-1b75-47c3-b132-43c4f145cd09
+		summarizeBy: none
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Registrations
+		dataType: int64
+		formatString: 0
+		lineageTag: fa5aadf4-024f-49c8-953d-00120728b0b6
+		summarizeBy: sum
+		sourceColumn: Registrations
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'First-Time Depositors'
+		dataType: int64
+		formatString: 0
+		lineageTag: 03935998-dd2c-4138-83bd-c0c345b320ea
+		summarizeBy: sum
+		sourceColumn: First-Time Depositors
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Deposits'
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 6e36c3eb-bd85-4f26-a3e6-8797d2d41340
+		summarizeBy: sum
+		sourceColumn: Net Deposits
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	partition 'KPI Targets' = m
+		mode: import
+		source =
+				let
+				    Source = Excel.Workbook(File.Contents(DataFolder & "excel\omodos_marketing_and_budget.xlsx"), null, true),
+				    #"KPI targets_Sheet" = Source{[Item="KPI targets",Kind="Sheet"]}[Data],
+				    #"Removed Top Rows" = Table.Skip(#"KPI targets_Sheet",2),
+				    #"Transposed Table" = Table.Transpose(#"Removed Top Rows"),
+				    #"Promoted Headers" = Table.PromoteHeaders(#"Transposed Table", [PromoteAllScalars=true]),
+				    #"Renamed Columns" = Table.RenameColumns(#"Promoted Headers",{{"KPI", "Month"}, {"First-time depositors", "First-Time Depositors"}, {"Net deposits (EUR)", "Net Deposits"}}),
+				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Renamed Columns", {{"Month", type date}}, "en-GB"),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"Registrations", Int64.Type}, {"First-Time Depositors", Int64.Type}, {"Net Deposits", Currency.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
