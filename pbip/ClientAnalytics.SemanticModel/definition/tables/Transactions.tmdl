@@ -1,0 +1,130 @@
+table Transactions
+	lineageTag: 6faa5b48-0f15-4dac-81ed-53340d0619fb
+
+	column 'Transaction ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 50b3f5cf-c5a5-42ef-ac1f-bd51688ac58c
+		summarizeBy: count
+		sourceColumn: Transaction ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Account ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: d43bc88b-5131-463d-8ab5-d3bf16092aa1
+		summarizeBy: count
+		sourceColumn: Account ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transaction Type'
+		dataType: string
+		lineageTag: 6d3a47fa-fbe6-43c8-8838-197f81b3f806
+		summarizeBy: none
+		sourceColumn: Transaction Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: double
+		lineageTag: 11e53c9f-d672-4b3e-91b8-c7a69d6888e2
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Currency
+		dataType: string
+		lineageTag: e1748094-769f-4502-bff9-53323de6b142
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Payment Method'
+		dataType: string
+		lineageTag: aadf0fe3-a53f-4cfa-9568-5022c00df6c3
+		summarizeBy: none
+		sourceColumn: Payment Method
+
+		annotation SummarizationSetBy = Automatic
+
+	column Provider
+		dataType: string
+		lineageTag: 37f389fe-9255-49d9-b2fe-c1a3b6906aee
+		summarizeBy: none
+		sourceColumn: Provider
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Ref'
+		dataType: string
+		lineageTag: 341dcfc5-10ac-4e67-b0bc-71db938edace
+		summarizeBy: none
+		sourceColumn: Order Ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column Status
+		dataType: string
+		lineageTag: 93a77abe-eb45-4e59-b45a-6fdf5a6f284c
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Created At'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1cd3ebf7-62bf-42d0-80db-3c824c2a43e9
+		summarizeBy: none
+		sourceColumn: Created At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Client ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 86a734f4-96c3-4339-9f6c-99b8c01bc338
+		summarizeBy: count
+		sourceColumn: Client ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Transaction Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 259197c9-579b-409e-af41-e85306371083
+		summarizeBy: none
+		sourceColumn: Transaction Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Transactions = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "transactions"]}[Data],
+				  #"Kept valid amounts" = Table.SelectRows(#"Navigation 1", each [amount] > 0 and [amount] < 1000000),
+				  // Client ID from Account, so Client filters this table directly
+				  #"Merged Account" = Table.NestedJoin(#"Kept valid amounts", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
+				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID"}, {"Client ID"}),
+				  // the date alone, for the date table on Day 6
+				  #"Added Transaction Date" = Table.AddColumn(#"Expanded Account", "Transaction Date", each DateTime.Date([created_at]), type date),
+				  #"Renamed columns" = Table.RenameColumns(#"Added Transaction Date", {{"transaction_id", "Transaction ID"}, {"account_id", "Account ID"}, {"transaction_type", "Transaction Type"}, {"amount", "Amount"}, {"currency", "Currency"}, {"payment_method", "Payment Method"}, {"payment_provider", "Provider"}, {"provider_reference", "Order Ref"}, {"status", "Status"}, {"created_at", "Created At"}}),
+				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Transaction ID", "Account ID", "Client ID", "Transaction Date", "Created At", "Transaction Type", "Status", "Amount", "Currency", "Payment Method", "Provider", "Order Ref"}),
+				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}})
+				in
+				  #"Set types"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

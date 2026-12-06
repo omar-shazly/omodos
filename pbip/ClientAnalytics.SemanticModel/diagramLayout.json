@@ -10,136 +10,6 @@
       "nodes": [
         {
           "location": {
-            "x": 888.34414337861665,
-            "y": 50.52717975319888
-          },
-          "nodeIndex": "platform account_balances_daily",
-          "nodeLineageTag": "908bbe64-1e95-42b3-a121-a808e81ac581",
-          "size": {
-            "height": 200,
-            "width": 234
-          },
-          "zIndex": 1
-        },
-        {
-          "location": {
-            "x": 334.94948009269854,
-            "y": 303.3334428188864
-          },
-          "nodeIndex": "platform account_managers",
-          "nodeLineageTag": "bfdc833a-752b-4ee5-9926-f2e544ee89d8",
-          "size": {
-            "height": 200,
-            "width": 234
-          },
-          "zIndex": 2
-        },
-        {
-          "location": {
-            "x": 670.554041095992,
-            "y": 303.69440451733249
-          },
-          "nodeIndex": "platform accounts",
-          "nodeLineageTag": "1cd6b8db-e8b5-4ef3-85b9-822a2bdbd7ce",
-          "size": {
-            "height": 296,
-            "width": 234
-          },
-          "zIndex": 3
-        },
-        {
-          "location": {
-            "x": 1812.6659647598638,
-            "y": 299.53031531407794
-          },
-          "nodeIndex": "platform clients",
-          "nodeLineageTag": "f3b030ad-e7d2-44f1-be5d-02159b7ddc01",
-          "size": {
-            "height": 272,
-            "width": 234
-          },
-          "zIndex": 4
-        },
-        {
-          "location": {
-            "x": 1528.6659647598638,
-            "y": 359.53031531407794
-          },
-          "nodeIndex": "platform countries",
-          "nodeLineageTag": "0a1b6160-ff0f-4ebb-a75e-9d2edb5ca87b",
-          "size": {
-            "height": 152,
-            "width": 234
-          },
-          "zIndex": 5
-        },
-        {
-          "location": {
-            "x": 50,
-            "y": 255.58231810831853
-          },
-          "nodeIndex": "platform desks",
-          "nodeLineageTag": "d554bc4f-e2df-4b67-beed-28171c19a13b",
-          "size": {
-            "height": 152,
-            "width": 234
-          },
-          "zIndex": 6
-        },
-        {
-          "location": {
-            "x": 1244.665964759864,
-            "y": 697.06063062815588
-          },
-          "nodeIndex": "platform instruments",
-          "nodeLineageTag": "31cdba2b-ae40-4239-be14-0a6661e5d31f",
-          "size": {
-            "height": 224,
-            "width": 234
-          },
-          "zIndex": 7
-        },
-        {
-          "location": {
-            "x": 957.63338208471612,
-            "y": 466.10317026217911
-          },
-          "nodeIndex": "platform trades",
-          "nodeLineageTag": "88862b6c-7dc4-4f2f-964b-146c0c593d71",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 9
-        },
-        {
-          "location": {
-            "x": 467.57538395646634,
-            "y": -50
-          },
-          "nodeIndex": "platform transactions",
-          "nodeLineageTag": "6faa5b48-0f15-4dac-81ed-53340d0619fb",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 8
-        },
-        {
-          "location": {
-            "x": 2046.6659647598638,
-            "y": 335.53031531407794
-          },
-          "nodeIndex": "payments tidewell",
-          "nodeLineageTag": "44d661d2-0a11-4ba6-a62a-2912d8f7b2fd",
-          "size": {
-            "height": 300,
-            "width": 234
-          },
-          "zIndex": 0
-        },
-        {
-          "location": {
             "x": 2280.6659647598635,
             "y": 397.53031531407794
           },
@@ -173,6 +43,117 @@
           "nodeLineageTag": "207a5245-dceb-44e5-b197-11cfe519a1f6",
           "size": {
             "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 888.34414337861665,
+            "y": 50.52717975319888
+          },
+          "nodeIndex": "Daily Balances",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 670.554041095992,
+            "y": 303.69440451733249
+          },
+          "nodeIndex": "Account",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1812.6659647598638,
+            "y": 299.53031531407794
+          },
+          "nodeIndex": "Client",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1244.665964759864,
+            "y": 697.06063062815588
+          },
+          "nodeIndex": "Instrument",
+          "size": {
+            "height": 224,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 957.63338208471612,
+            "y": 466.10317026217911
+          },
+          "nodeIndex": "Trades",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 467.57538395646634,
+            "y": -50
+          },
+          "nodeIndex": "Transactions",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2665.0905808033972,
+            "y": 433.53031531407794
+          },
+          "nodeIndex": "Channel",
+          "nodeLineageTag": "125d6e4f-c6fe-44d2-aaf9-8f879f273c75",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2949.0905808033972,
+            "y": 335.53031531407794
+          },
+          "nodeIndex": "Payment Attempts",
+          "nodeLineageTag": "257849d4-d518-4c85-8736-364d3f574e7c",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 3233.0905808033972,
+            "y": 433.53031531407794
+          },
+          "nodeIndex": "Payment Provider",
+          "nodeLineageTag": "2b77cd35-55a6-482f-a47f-60202e490b84",
+          "size": {
+            "height": 104,
             "width": 234
           },
           "zIndex": 0

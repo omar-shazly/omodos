@@ -1,9 +1,9 @@
 table 'Onboarding Cases'
-	lineageTag: 207a5245-dceb-44e5-b197-11cfe519a1f6
+	lineageTag: 425ccc32-4c85-4b26-975a-48f3029db34c
 
 	column 'Case ID'
 		dataType: string
-		lineageTag: cf9e2fc7-80ec-4f9e-9ede-9097670783a4
+		lineageTag: 2a2c3dff-7c80-416d-98ce-892004fa9fc9
 		summarizeBy: none
 		sourceColumn: Case ID
 
@@ -11,7 +11,7 @@ table 'Onboarding Cases'
 
 	column 'Client Reference'
 		dataType: string
-		lineageTag: 0faed4dd-3bc5-45dc-8be0-333e16f1959d
+		lineageTag: 5a63cf35-5a25-4cb4-9b00-820d1294f76d
 		summarizeBy: none
 		sourceColumn: Client Reference
 
@@ -20,7 +20,7 @@ table 'Onboarding Cases'
 	column 'Opened At'
 		dataType: dateTime
 		formatString: General Date
-		lineageTag: 8326c213-c299-4031-94f8-8df8336198b2
+		lineageTag: ae0d76f5-5cb1-484d-a16a-5c9720c47022
 		summarizeBy: none
 		sourceColumn: Opened At
 
@@ -28,7 +28,7 @@ table 'Onboarding Cases'
 
 	column Status
 		dataType: string
-		lineageTag: 505e5a9e-fbc0-461f-86ca-345557e7c4f0
+		lineageTag: 195fb57d-23e6-4db6-ba3b-2638f66b82fc
 		summarizeBy: none
 		sourceColumn: Status
 
@@ -36,7 +36,7 @@ table 'Onboarding Cases'
 
 	column 'Residence Country'
 		dataType: string
-		lineageTag: cd29865d-b695-4ca2-85fa-9f60a6b4d0f5
+		lineageTag: 01790bff-c5ab-4242-ab62-167b5a650be9
 		summarizeBy: none
 		sourceColumn: Residence Country
 
@@ -45,7 +45,7 @@ table 'Onboarding Cases'
 	column 'First Document Uploaded At'
 		dataType: dateTime
 		formatString: General Date
-		lineageTag: 49c3e30b-2cb1-42b9-8e51-2cffb51e3740
+		lineageTag: b6309558-7402-4343-b3f3-fa14c599bd70
 		summarizeBy: none
 		sourceColumn: First Document Uploaded At
 
@@ -54,7 +54,7 @@ table 'Onboarding Cases'
 	column 'First Check Completed At'
 		dataType: dateTime
 		formatString: General Date
-		lineageTag: 6ea32000-4d26-474b-814f-bbe1b4fff058
+		lineageTag: 77848852-433c-41b1-a26b-7d8ce53d8e6b
 		summarizeBy: none
 		sourceColumn: First Check Completed At
 
@@ -63,7 +63,7 @@ table 'Onboarding Cases'
 	column 'Approved At'
 		dataType: dateTime
 		formatString: General Date
-		lineageTag: ed392dd7-e923-46a1-9d98-312a175ace25
+		lineageTag: e3ee475c-f500-46cf-8deb-6cb878b7a3fc
 		summarizeBy: none
 		sourceColumn: Approved At
 
@@ -72,9 +72,18 @@ table 'Onboarding Cases'
 	column 'Rejected At'
 		dataType: dateTime
 		formatString: General Date
-		lineageTag: e895674f-a1e4-411a-8dd6-fe5801af698c
+		lineageTag: 523f97c8-c005-479e-8b04-6050a40279c3
 		summarizeBy: none
 		sourceColumn: Rejected At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Client ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 23a4b5c8-0e51-4b85-864e-c3f1f0774137
+		summarizeBy: count
+		sourceColumn: Client ID
 
 		annotation SummarizationSetBy = Automatic
 
@@ -82,21 +91,17 @@ table 'Onboarding Cases'
 		mode: import
 		source =
 				let
-				    Source = Json.Document(File.Contents(DataFolder & "onboarding\identity_checks.json")),
-				    cases = Source[cases],
-				    #"Converted to Table" = Table.FromList(cases, Splitter.SplitByNothing(), null, null, ExtraValues.Error),
-				    #"Expanded Column1" = Table.ExpandRecordColumn(#"Converted to Table", "Column1", {"case_id", "client_reference", "opened_at", "status", "applicant", "events"}, {"case_id", "client_reference", "opened_at", "status", "applicant", "events"}),
-				    #"Expanded events" = Table.ExpandListColumn(#"Expanded Column1", "events"),
-				    #"Expanded events1" = Table.ExpandRecordColumn(#"Expanded events", "events", {"type", "at"}, {"type", "at"}),
-				    #"Times to UTC" = Table.TransformColumns(#"Expanded events1", {{"opened_at", each DateTimeZone.RemoveZone(DateTimeZone.FromText(_)), type datetime}, {"at", each DateTimeZone.RemoveZone(DateTimeZone.FromText(_)), type datetime}}),
-				    #"Replaced Value" = Table.ReplaceValue(#"Times to UTC",null,"no events",Replacer.ReplaceValue,{"type"}),
-				    #"Expanded applicant" = Table.ExpandRecordColumn(#"Replaced Value", "applicant", {"residence_country"}, {"residence_country"}),
-				    #"Pivoted Column" = Table.Pivot(#"Expanded applicant", List.Distinct(#"Expanded applicant"[#"type"]), "type", "at", List.Min),
-				    #"Removed Columns" = Table.RemoveColumns(#"Pivoted Column",{"no events"}),
-				    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns", {{"case_id", "Case ID"}, {"client_reference", "Client Reference"}, {"opened_at", "Opened At"}, {"status", "Status"}, {"residence_country", "Residence Country"}, {"document_uploaded", "First Document Uploaded At"}, {"check_completed", "First Check Completed At"}, {"case_approved", "Approved At"}, {"case_rejected", "Rejected At"}}),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Case ID", type text}, {"Client Reference", type text}, {"Status", type text}, {"Residence Country", type text}, {"Opened At", type datetime}, {"First Document Uploaded At", type datetime}, {"First Check Completed At", type datetime}, {"Approved At", type datetime}, {"Rejected At", type datetime}})
+				    Source = #"onboarding vendor export",
+				    // "OMD-100001" -> 100001, the CRM client number
+				    #"Added client number" = Table.AddColumn(Source, "Client Number", each Number.From(Text.AfterDelimiter([Client Reference], "OMD-")), Int64.Type),
+				    // Client ID only if the client exists in Client; otherwise -1 (Unknown client)
+				    #"Merged Client" = Table.NestedJoin(#"Added client number", {"Client Number"}, Client, {"Client ID"}, "Client", JoinKind.LeftOuter),
+				    #"Expanded Client" = Table.ExpandTableColumn(#"Merged Client", "Client", {"Client ID"}, {"Client ID"}),
+				    #"Unknown client" = Table.ReplaceValue(#"Expanded Client", null, -1, Replacer.ReplaceValue, {"Client ID"}),
+				    #"Removed client number" = Table.RemoveColumns(#"Unknown client", {"Client Number"}),
+				    #"Set types" = Table.TransformColumnTypes(#"Removed client number", {{"Client ID", Int64.Type}})
 				in
-				    #"Changed Type"
+				    #"Set types"
 
 	annotation PBI_NavigationStepName = Navigation
 

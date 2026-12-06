@@ -1,0 +1,116 @@
+table 'Payment Attempts'
+	lineageTag: 257849d4-d518-4c85-8736-364d3f574e7c
+
+	column Provider
+		dataType: string
+		lineageTag: 7c5e62c5-7c88-4990-a936-fb4862050985
+		summarizeBy: none
+		sourceColumn: Provider
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Ref'
+		dataType: string
+		lineageTag: 3fb2c416-b2f7-4593-bbc3-052859782485
+		summarizeBy: none
+		sourceColumn: Order Ref
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Attempt Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f2678cd2-a3ff-4d50-a524-2c3a9106cf99
+		summarizeBy: none
+		sourceColumn: Attempt Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Payment Method'
+		dataType: string
+		lineageTag: 44f20456-7794-4d1b-b907-a0b6beaac8c8
+		summarizeBy: none
+		sourceColumn: Payment Method
+
+		annotation SummarizationSetBy = Automatic
+
+	column Result
+		dataType: string
+		lineageTag: f1aed26c-ba43-4289-87f4-f4a67f1a3316
+		summarizeBy: none
+		sourceColumn: Result
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Decline Reason'
+		dataType: string
+		lineageTag: 485d0a82-f34c-45bb-9820-9658e3d25b16
+		summarizeBy: none
+		sourceColumn: Decline Reason
+
+		annotation SummarizationSetBy = Automatic
+
+	column Amount
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: fe040c96-cf8f-4796-8f3f-9cb157602e17
+		summarizeBy: sum
+		sourceColumn: Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column Currency
+		dataType: string
+		lineageTag: 3ef277ef-14ba-45a3-bc65-76369e06fbd6
+		summarizeBy: none
+		sourceColumn: Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Fee
+		dataType: decimal
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: ee998548-36f7-46b0-b6a5-16b59197e8cb
+		summarizeBy: sum
+		sourceColumn: Fee
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Fee Currency'
+		dataType: string
+		lineageTag: 71f904fc-34da-4509-9ff5-112f3b5a00e3
+		summarizeBy: none
+		sourceColumn: Fee Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Card Country'
+		dataType: string
+		lineageTag: 45aed119-888a-4455-a118-f04890bf175c
+		summarizeBy: none
+		sourceColumn: Card Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Payment Attempts' = m
+		mode: import
+		source =
+				let
+				    Source = Table.Combine({#"payments tidewell", #"payments pelorus", #"payments corvex"}),
+				    // approved attempts have no reason: make that a real null, not empty text
+				    #"Blank reasons to null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"Decline Reason"}),
+				    #"Reordered columns" = Table.ReorderColumns(#"Blank reasons to null", {"Provider", "Order Ref", "Attempt Date", "Payment Method", "Result", "Decline Reason", "Amount", "Currency", "Fee", "Fee Currency", "Card Country"}),
+				    #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Provider", type text}, {"Order Ref", type text}, {"Attempt Date", type date}, {"Payment Method", type text}, {"Result", type text}, {"Decline Reason", type text}, {"Amount", Currency.Type}, {"Currency", type text}, {"Fee", Currency.Type}, {"Fee Currency", type text}, {"Card Country", type text}})
+				in
+				    #"Set types"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

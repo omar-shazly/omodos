@@ -1,0 +1,116 @@
+table Client
+	lineageTag: f3b030ad-e7d2-44f1-be5d-02159b7ddc01
+
+	column 'Client ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b916c8a-e678-4a48-a2ba-13564890f15b
+		summarizeBy: sum
+		sourceColumn: Client ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'First Name'
+		dataType: string
+		lineageTag: cb6075db-d45f-47d2-9215-7ff70266b98f
+		summarizeBy: none
+		sourceColumn: First Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Last Name'
+		dataType: string
+		lineageTag: bbd95b8a-94c7-459e-94c8-073333811420
+		summarizeBy: none
+		sourceColumn: Last Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Email
+		dataType: string
+		lineageTag: 08d26705-16a6-4650-84ff-08eb04e2c7d5
+		summarizeBy: none
+		sourceColumn: Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Date of Birth'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: f284187c-83ec-4774-a2fe-8c239029ad8a
+		summarizeBy: none
+		sourceColumn: Date of Birth
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Acquisition Channel'
+		dataType: string
+		lineageTag: 27080bc3-21a7-4712-bf01-9105afb5133d
+		summarizeBy: none
+		sourceColumn: Acquisition Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Registered At'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: bc76f2f0-4d88-4f27-a0c7-0aa20b9931cd
+		summarizeBy: none
+		sourceColumn: Registered At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Country Code'
+		dataType: string
+		lineageTag: f02d7426-b217-430a-8890-98f685e31351
+		summarizeBy: none
+		sourceColumn: Country Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 51b4be77-09fe-4ebd-ac8f-d3fcbbd4b6a9
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Region
+		dataType: string
+		lineageTag: 5545e310-81cf-4b74-8129-c9c0c6e3890c
+		summarizeBy: none
+		sourceColumn: Region
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Client = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "clients"]}[Data],
+				  #"Trimmed text" = Table.TransformColumns(#"Navigation 1", {{"first_name", each Text.Trim(_), type nullable text}, {"last_name", each Text.Trim(_), type nullable text}, {"email", each Text.Trim(_), type nullable text}, {"country", each Text.Trim(_), type nullable text}, {"acquisition_channel", each Text.Trim(_), type nullable text}}),
+				  #"Removed duplicates" = Table.Distinct(#"Trimmed text", {"client_id", "first_name", "last_name", "email", "date_of_birth", "country", "acquisition_channel", "registered_at"}),
+				  #"Uppercased text" = Table.TransformColumns(#"Removed duplicates", {{"country", each Text.Upper(_), type nullable text}}),
+				  #"Merged queries" = Table.NestedJoin(#"Uppercased text", {"country"}, country_spellings, {"spelling"}, "country_spellings", JoinKind.LeftOuter),
+				  #"Expanded country_spellings" = Table.ExpandTableColumn(#"Merged queries", "country_spellings", {"country_code"}, {"country_code"}),
+				  #"Removed columns" = Table.RemoveColumns(#"Expanded country_spellings", {"country"}),
+				  // country name and region from the countries table, folded into Client
+				  #"Merged countries" = Table.NestedJoin(#"Removed columns", {"country_code"}, #"platform countries", {"country_code"}, "platform countries", JoinKind.LeftOuter),
+				  #"Expanded countries" = Table.ExpandTableColumn(#"Merged countries", "platform countries", {"country_name", "region"}, {"country_name", "region"}),
+				  // the 46 clients with no country
+				  #"Unknown country" = Table.ReplaceValue(#"Expanded countries", null, "Unknown", Replacer.ReplaceValue, {"country_name", "region"}),
+				  // one extra row for facts whose client is missing from the CRM
+				  #"Added Unknown client" = Table.Combine({#"Unknown country", Table.FromRecords({[client_id = -1, first_name = "Unknown client", acquisition_channel = "Unknown", country_name = "Unknown", region = "Unknown"]})}),
+				  #"Renamed columns" = Table.RenameColumns(#"Added Unknown client", {{"client_id", "Client ID"}, {"first_name", "First Name"}, {"last_name", "Last Name"}, {"email", "Email"}, {"date_of_birth", "Date of Birth"}, {"acquisition_channel", "Acquisition Channel"}, {"registered_at", "Registered At"}, {"country_code", "Country Code"}, {"country_name", "Country"}, {"region", "Region"}}),
+				  #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Client ID", Int64.Type}, {"First Name", type text}, {"Last Name", type text}, {"Email", type text}, {"Date of Birth", type date}, {"Acquisition Channel", type text}, {"Registered At", type datetime}, {"Country Code", type text}, {"Country", type text}, {"Region", type text}})
+				in
+				  #"Set types"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

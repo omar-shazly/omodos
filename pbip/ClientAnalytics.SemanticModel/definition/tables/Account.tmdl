@@ -1,0 +1,125 @@
+table Account
+	lineageTag: 1cd6b8db-e8b5-4ef3-85b9-822a2bdbd7ce
+
+	column 'Account ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8824205b-6c69-4472-9931-407f9d1e7712
+		summarizeBy: count
+		sourceColumn: Account ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Account Type'
+		dataType: string
+		lineageTag: 5f11ccf0-d3d5-4083-a618-17a7878b17e1
+		summarizeBy: none
+		sourceColumn: Account Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Base Currency'
+		dataType: string
+		lineageTag: 9071c638-f69c-4b2e-93ba-337e5cee551b
+		summarizeBy: none
+		sourceColumn: Base Currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column Leverage
+		dataType: int64
+		formatString: 0
+		lineageTag: cba74187-7a7b-40d9-b7a3-0dc2cd02e804
+		summarizeBy: sum
+		sourceColumn: Leverage
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Account Status'
+		dataType: string
+		lineageTag: d0b606f1-e6f1-4efa-85d6-0d89e76c05f1
+		summarizeBy: none
+		sourceColumn: Account Status
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Opened At'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 73429df2-1763-4246-aab1-fedc434c2c3b
+		summarizeBy: none
+		sourceColumn: Opened At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Closed At'
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: ea2e5510-c450-4f20-9b57-33aef951045d
+		summarizeBy: none
+		sourceColumn: Closed At
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Client ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: f8c6aac1-b887-4cad-bb4a-4456f93ae586
+		summarizeBy: count
+		sourceColumn: Client ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Account Manager'
+		dataType: string
+		lineageTag: 5a394daa-994a-427a-8906-bcab8c0a4de8
+		summarizeBy: none
+		sourceColumn: Account Manager
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Manager Email'
+		dataType: string
+		lineageTag: 7e0608f1-a16e-455a-b767-06b25c9837d6
+		summarizeBy: none
+		sourceColumn: Manager Email
+
+		annotation SummarizationSetBy = Automatic
+
+	column Desk
+		dataType: string
+		lineageTag: d5bbdfda-d2e2-4566-a3f9-96173d4526ca
+		summarizeBy: none
+		sourceColumn: Desk
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Account = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "accounts"]}[Data],
+				  // account manager's name, email and desk, folded into Account
+				  #"Merged managers" = Table.NestedJoin(#"Navigation 1", {"manager_id"}, #"platform account_managers", {"manager_id"}, "platform account_managers", JoinKind.LeftOuter),
+				  #"Expanded managers" = Table.ExpandTableColumn(#"Merged managers", "platform account_managers", {"full_name", "email", "desk_id"}, {"full_name", "email", "desk_id"}),
+				  #"Merged desks" = Table.NestedJoin(#"Expanded managers", {"desk_id"}, #"platform desks", {"desk_id"}, "platform desks", JoinKind.LeftOuter),
+				  #"Expanded desks" = Table.ExpandTableColumn(#"Merged desks", "platform desks", {"desk_name"}, {"desk_name"}),
+				  // a manager is assigned at the first deposit, so unfunded accounts have none
+				  #"No manager yet" = Table.ReplaceValue(#"Expanded desks", null, "No account manager", Replacer.ReplaceValue, {"full_name"}),
+				  #"No desk yet" = Table.ReplaceValue(#"No manager yet", null, "No desk", Replacer.ReplaceValue, {"desk_name"}),
+				  // Client ID only if the client exists in Client; otherwise -1 (Unknown client)
+				  #"Merged Client" = Table.NestedJoin(#"No desk yet", {"client_id"}, Client, {"Client ID"}, "Client", JoinKind.LeftOuter),
+				  #"Expanded Client" = Table.ExpandTableColumn(#"Merged Client", "Client", {"Client ID"}, {"Client ID"}),
+				  #"Unknown client" = Table.ReplaceValue(#"Expanded Client", null, -1, Replacer.ReplaceValue, {"Client ID"}),
+				  #"Removed source keys" = Table.RemoveColumns(#"Unknown client", {"client_id", "manager_id", "desk_id"}),
+				  #"Renamed columns" = Table.RenameColumns(#"Removed source keys", {{"account_id", "Account ID"}, {"account_type", "Account Type"}, {"base_currency", "Base Currency"}, {"leverage", "Leverage"}, {"status", "Account Status"}, {"opened_at", "Opened At"}, {"closed_at", "Closed At"}, {"full_name", "Account Manager"}, {"email", "Manager Email"}, {"desk_name", "Desk"}}),
+				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Account ID", "Client ID", "Account Type", "Base Currency", "Leverage", "Account Status", "Opened At", "Closed At", "Account Manager", "Manager Email", "Desk"}),
+				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Account ID", Int64.Type}, {"Client ID", Int64.Type}, {"Leverage", Int64.Type}})
+				in
+				  #"Set types"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

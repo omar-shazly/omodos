@@ -19,9 +19,9 @@
   <div class="fictional"><strong>Fictional case.</strong> The company, its people, systems and data are invented for this portfolio. Any resemblance to a real firm is coincidental. All data is synthetic.</div>
   <h1>Client Analytics</h1>
   <p class="lede">One semantic model and a multi-page report that follow Omodos's clients from registration to deposits, trading and retention, then publish them to the Power BI service with each account manager limited to their own clients.</p>
-  <div class="callout"><strong>Status:</strong> data preparation in progress: the connection, profiling, cleaning and transformation of the file sources are done; the star schema comes next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
+  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. The semantic model, with its relationships, date table and DAX measures, comes next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
 
-  <h2 id="prepare">1. Data preparation <span class="status progress">In progress</span></h2>
+  <h2 id="prepare">1. Data preparation <span class="status done">Done</span></h2>
   <p>Connecting Power BI to the PostgreSQL trading database, the payment-provider CSV folder, the Excel workbook and the JSON feed; profiling and cleaning the planted defects; and shaping the result into fact and dimension tables in Power Query.</p>
 
   <h3 id="connect">Connecting to the trading database</h3>
@@ -277,6 +277,146 @@ in
         <tr><th scope="row">Event times</th><td>Kept in UTC: read with their time zone, then the zone removed</td><td>The trading platform stores times in UTC. Microsoft's documentation says a plain change to date and time turns a time-zone value into local time, which would shift every time by the computer's offset.</td></tr>
         <tr><th scope="row">Cases with no events</th><td>Kept, with a placeholder type that's removed after the pivot</td><td>A pivot can't make a column named null, and filtering these rows out would drop 261 cases from the top of the funnel.</td></tr>
         <tr><th scope="row">Repeated events</th><td>Minimum: the first time each step was reached</td><td>A funnel measures when a case first got somewhere. With no aggregation, any cell with two times becomes an error, as Microsoft's pivot documentation shows.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h3 id="star">Star schema in Power Query</h3>
+  <p>After cleaning, the queries still mirror their sources: nine database tables, three payment exports, a workbook and a JSON feed. The last step of preparation reshapes them into a star schema, the layout Microsoft recommends for Power BI models. <strong>Fact tables</strong> hold one row per event, with numbers to add up and a key for everything that describes the event. <strong>Dimension tables</strong> hold one row per thing to filter or group by, under a unique key. Filters flow from a dimension's key into every fact that carries it.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Table</th><th scope="col">Type</th><th scope="col">One row per</th><th scope="col">Rows</th><th scope="col">Keys</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Client</th><td>Dimension</td><td>Client, plus one Unknown client row</td><td>2,400</td><td>Client ID</td></tr>
+        <tr><th scope="row">Account</th><td>Dimension</td><td>Trading account, with its manager and desk</td><td>2,447</td><td>Account ID</td></tr>
+        <tr><th scope="row">Instrument</th><td>Dimension</td><td>Tradable instrument</td><td>32</td><td>Instrument ID</td></tr>
+        <tr><th scope="row">Channel</th><td>Dimension</td><td>Acquisition channel, plus Unknown</td><td>7</td><td>Channel</td></tr>
+        <tr><th scope="row">Payment Provider</th><td>Dimension</td><td>Payment provider</td><td>3</td><td>Provider</td></tr>
+        <tr><th scope="row">Transactions</th><td>Fact</td><td>Deposit or withdrawal</td><td>4,485</td><td>Account ID, Client ID, Provider, Transaction Date</td></tr>
+        <tr><th scope="row">Trades</th><td>Fact</td><td>Position</td><td>69,332</td><td>Account ID, Client ID, Instrument ID, Open Date, Close Date</td></tr>
+        <tr><th scope="row">Daily Balances</th><td>Fact (snapshot)</td><td>Account at the end of a day</td><td>141,013</td><td>Account ID, Client ID, Balance Date</td></tr>
+        <tr><th scope="row">Payment Attempts</th><td>Fact</td><td>Payment attempt at a provider</td><td>4,175</td><td>Provider, Attempt Date</td></tr>
+        <tr><th scope="row">Onboarding Cases</th><td>Fact</td><td>Identity-check case</td><td>2,400</td><td>Client ID</td></tr>
+        <tr><th scope="row">Marketing Spend</th><td>Fact</td><td>Channel in a month</td><td>92</td><td>Channel, Month</td></tr>
+        <tr><th scope="row">KPI Targets</th><td>Fact</td><td>Month of 2026</td><td>12</td><td>Month</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p><strong>Append: three providers, one table.</strong> Pelorus Pay and Corvex send monthly CSV exports too, each in its own layout. Their queries read the folder in M directly: list the files, read each CSV, promote its headers and stack the results. That's what Combine Files built for Tidewell with helper queries, here in one query. An append matches columns by name, so each provider's columns are renamed to the same model names first, and its labels made to match: Corvex's <code>success</code> and <code>failed</code> become Approved and Declined, and Tidewell's card response codes, such as 51, become words, such as Insufficient funds. Append Queries as New then stacks the three exports: 4,175 attempts. A column only one export has, Pelorus's card country, is null for the other two.</p>
+<pre><code>let
+    // every monthly export in the Pelorus folder
+    Source = Folder.Files(DataFolder &amp; "payments\pelorus"),
+    #"Kept CSV files" = Table.SelectRows(Source, each [Extension] = ".csv" and [Attributes]?[Hidden]? &lt;&gt; true),
+    // read each file and promote its first row to headers
+    #"Parsed files" = Table.AddColumn(#"Kept CSV files", "Data", each Table.PromoteHeaders(
+        Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+    // stack the monthly tables into one
+    #"Combined files" = Table.Combine(#"Parsed files"[Data]),
+    ...
+    // "2025-01-08T08:27:30Z" is UTC: drop the zone, keep the date
+    #"UTC dates" = Table.TransformColumns(#"Renamed columns", {{"Attempt Date", each DateTime.Date(DateTimeZone.RemoveZone(DateTimeZone.FromText(_))), type date}}),
+    // card -&gt; Card, APPROVED -&gt; Approved, as Tidewell writes them
+    #"Proper case" = Table.TransformColumns(#"UTC dates", {{"Payment Method", Text.Proper, type text}, {"Result", Text.Proper, type text}}),
+    ...</code></pre>
+<pre><code>let
+    Source = Table.Combine({#"payments tidewell", #"payments pelorus", #"payments corvex"}),
+    // approved attempts have no reason: make that a real null, not empty text
+    #"Blank reasons to null" = Table.ReplaceValue(Source, "", null, Replacer.ReplaceValue, {"Decline Reason"}),
+    #"Reordered columns" = Table.ReorderColumns(#"Blank reasons to null", {"Provider", "Order Ref", "Attempt Date",
+        "Payment Method", "Result", "Decline Reason", "Amount", "Currency", "Fee", "Fee Currency", "Card Country"}),
+    #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {
+        {"Provider", type text}, {"Order Ref", type text}, {"Attempt Date", type date}, {"Payment Method", type text},
+        {"Result", type text}, {"Decline Reason", type text}, {"Amount", Currency.Type}, {"Currency", type text},
+        {"Fee", Currency.Type}, {"Fee Currency", type text}, {"Card Country", type text}
+    })
+in
+    #"Set types"</code></pre>
+  <figure>
+    <a href="../assets/img/client-analytics/star-payment-attempts-append.png"><img src="../assets/img/client-analytics/star-payment-attempts-append.png" width="1600" height="944" alt="Power Query Editor with the Payment Attempts query selected. In the Queries pane, payments tidewell, payments pelorus and payments corvex are in italics. The grid shows the columns Provider, Order Ref, Attempt Date, Payment Method, Result and Decline Reason, with Tidewell rows such as a declined bank transfer with the reason Do not honour. The column profile for Provider shows Count 4175, Error 0, Distinct 3, and bars for Pelorus Pay, Tidewell Payments and Corvex. Applied steps: Source, Blank reasons to null, Reordered columns, Set types." loading="lazy"></a>
+    <figcaption>The three exports appended: 4,175 attempts and no errors. The provider queries are in italics because they only feed this table.</figcaption>
+  </figure>
+
+  <p><strong>Merge: dimensions.</strong> A merge adds columns from another query by matching a key, like a SQL join. Client takes in each country's name and region, and Account takes in its manager's name and email and the manager's desk. Microsoft's star schema guidance is that a chain of small normalized tables, called a snowflake, works better as one model table, so countries, managers and desks don't stay tables of their own. Left Outer keeps every client and adds the country where one matches. The merge dialog also measures the data: 2,353 of the 2,399 clients match a country, and the other 46 are the clients the CRM holds no country for.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/star-client-merge-countries.png"><img src="../assets/img/client-analytics/star-client-merge-countries.png" width="1399" height="1262" alt="The Merge dialog. The first table, Client, shows email, date_of_birth, acquisition_channel, registered_at and country_code columns, with country_code selected. The second table, platform countries, shows country_code, country_name and region, with country_code selected. Join Kind is Left Outer (all from first, matching from second), fuzzy matching is off, and the dialog reads: The selection matches 2353 of 2399 rows from the first table." loading="lazy"></a>
+    <figcaption>Client merged with the countries on the country code: 46 clients have no match, and they get the label Unknown.</figcaption>
+  </figure>
+  <p>The Account query below shows the rest of the pattern. A manager is assigned at an account's first deposit, so the 1,615 accounts not yet funded show No account manager rather than a blank. Account 5000892 points to client 199999, which isn't in the CRM, so it gets the Unknown client's ID, −1.</p>
+<pre><code>let
+  Source = PostgreSQL.Database(ServerName, DatabaseName),
+  #"Navigation 1" = Source{[Schema = "platform", Item = "accounts"]}[Data],
+  // account manager's name, email and desk, folded into Account
+  #"Merged managers" = Table.NestedJoin(#"Navigation 1", {"manager_id"}, #"platform account_managers", {"manager_id"}, "platform account_managers", JoinKind.LeftOuter),
+  #"Expanded managers" = Table.ExpandTableColumn(#"Merged managers", "platform account_managers", {"full_name", "email", "desk_id"}, {"full_name", "email", "desk_id"}),
+  #"Merged desks" = Table.NestedJoin(#"Expanded managers", {"desk_id"}, #"platform desks", {"desk_id"}, "platform desks", JoinKind.LeftOuter),
+  #"Expanded desks" = Table.ExpandTableColumn(#"Merged desks", "platform desks", {"desk_name"}, {"desk_name"}),
+  // a manager is assigned at the first deposit, so unfunded accounts have none
+  #"No manager yet" = Table.ReplaceValue(#"Expanded desks", null, "No account manager", Replacer.ReplaceValue, {"full_name"}),
+  #"No desk yet" = Table.ReplaceValue(#"No manager yet", null, "No desk", Replacer.ReplaceValue, {"desk_name"}),
+  // Client ID only if the client exists in Client; otherwise -1 (Unknown client)
+  #"Merged Client" = Table.NestedJoin(#"No desk yet", {"client_id"}, Client, {"Client ID"}, "Client", JoinKind.LeftOuter),
+  #"Expanded Client" = Table.ExpandTableColumn(#"Merged Client", "Client", {"Client ID"}, {"Client ID"}),
+  #"Unknown client" = Table.ReplaceValue(#"Expanded Client", null, -1, Replacer.ReplaceValue, {"Client ID"}),
+  #"Removed source keys" = Table.RemoveColumns(#"Unknown client", {"client_id", "manager_id", "desk_id"}),
+  #"Renamed columns" = Table.RenameColumns(#"Removed source keys", {
+      {"account_id", "Account ID"}, {"account_type", "Account Type"}, {"base_currency", "Base Currency"},
+      {"leverage", "Leverage"}, {"status", "Account Status"}, {"opened_at", "Opened At"}, {"closed_at", "Closed At"},
+      {"full_name", "Account Manager"}, {"email", "Manager Email"}, {"desk_name", "Desk"}
+  }),
+  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Account ID", "Client ID", "Account Type", "Base Currency",
+      "Leverage", "Account Status", "Opened At", "Closed At", "Account Manager", "Manager Email", "Desk"}),
+  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Account ID", Int64.Type}, {"Client ID", Int64.Type}, {"Leverage", Int64.Type}})
+in
+  #"Set types"</code></pre>
+
+  <p><strong>Keys on the facts.</strong> Trades, Transactions and Daily Balances only record an account. A merge with Account copies each row's Client ID onto them, so Client filters each of them directly, and counting distinct clients needs nothing more than the fact table. Each fact also gets a date-only column, because a relationship to the date table needs the same data type on both sides. Trades get two, for the day a position opened and the day it closed.</p>
+<pre><code>// Client ID from Account, so Client filters Trades directly
+#"Merged Account" = Table.NestedJoin(#"Navigation 1", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
+#"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID"}, {"Client ID"}),
+// dates alone, for the open and close date roles (open positions have no close)
+#"Added Open Date" = Table.AddColumn(#"Expanded Account", "Open Date", each DateTime.Date([open_time]), type date),
+#"Added Close Date" = Table.AddColumn(#"Added Open Date", "Close Date", each DateTime.Date([close_time]), type date),</code></pre>
+
+  <p><strong>Reference, not duplicate.</strong> Channel and Payment Provider are built as references: new queries whose first step is the result of Client and of Payment Attempts, reduced to one column with duplicates removed. A duplicate would copy every step and then go its own way; a reference follows any change to the query it starts from. Onboarding Cases is a reference too, for a different reason. Power Query's privacy firewall, which stops data leaking from one source to another, works by a rule Microsoft documents: a part of a query can either access data sources or reference other queries, not both. A query that read the JSON file and also merged with Client, which reads PostgreSQL, would break that rule and fail with "Please rebuild this data combination". So the JSON export stays in a staging query, and Onboarding Cases references it before looking up the client.</p>
+<pre><code>let
+    Source = #"onboarding vendor export",
+    // "OMD-100001" -&gt; 100001, the CRM client number
+    #"Added client number" = Table.AddColumn(Source, "Client Number", each Number.From(Text.AfterDelimiter([Client Reference], "OMD-")), Int64.Type),
+    // Client ID only if the client exists in Client; otherwise -1 (Unknown client)
+    #"Merged Client" = Table.NestedJoin(#"Added client number", {"Client Number"}, Client, {"Client ID"}, "Client", JoinKind.LeftOuter),
+    #"Expanded Client" = Table.ExpandTableColumn(#"Merged Client", "Client", {"Client ID"}, {"Client ID"}),
+    #"Unknown client" = Table.ReplaceValue(#"Expanded Client", null, -1, Replacer.ReplaceValue, {"Client ID"}),
+    #"Removed client number" = Table.RemoveColumns(#"Unknown client", {"Client Number"}),
+    #"Set types" = Table.TransformColumnTypes(#"Removed client number", {{"Client ID", Int64.Type}})
+in
+    #"Set types"</code></pre>
+  <figure>
+    <a href="../assets/img/client-analytics/star-query-dependencies.png"><img src="../assets/img/client-analytics/star-query-dependencies.png" width="2780" height="820" alt="The Query Dependencies view. At the top are the ServerName and DatabaseName parameters and the localhost;omodos database source, which feed platform account_managers, platform desks, platform countries and Instrument. DataFolder and the file sources feed Marketing Spend, KPI Targets, the three payments queries and onboarding vendor export. Account draws on platform account_managers, platform desks and Client, and feeds Daily Balances, Trades and Transactions. The three payments queries feed Payment Attempts, which feeds Payment Provider. Client feeds Channel and Onboarding Cases. Staging queries read Load disabled; model tables read Loaded, and the four new ones Not loaded, as the picture was taken before Close &amp; Apply." loading="lazy"></a>
+    <figcaption>How the queries feed each other. Staging queries read Load disabled; the picture was taken just before Close &amp; Apply, so the four new tables still read Not loaded.</figcaption>
+  </figure>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">Choice</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Facts and dimensions</th><td>Each table defined by what one row stands for</td><td>A fact's grain decides which dimensions can describe it. Daily Balances is a snapshot, one row per account per day, so its balances can't be added up across days, which shapes the measures to come.</td></tr>
+        <tr><th scope="row">Client on the account facts</th><td>Client ID copied from Account by a merge</td><td>Client then filters Transactions, Trades and Daily Balances directly. A chain from Client through Account to the facts would add a step to every filter, the longer filter path Microsoft's guidance warns about.</td></tr>
+        <tr><th scope="row">Countries, managers and desks</th><td>Folded into Client and Account</td><td>Microsoft's star schema guidance: for a snowflake, the benefits of a single model table outweigh those of several. Row-level security per account manager can then filter Account.</td></tr>
+        <tr><th scope="row">Keys with no match</th><td>Labelled rows: Unknown client (Client ID −1), No account manager, No desk, Unknown country</td><td>Totals still add up, and the label says why a value is missing. Left alone, Power BI would show those rows under a blank item, (Blank), with no explanation.</td></tr>
+        <tr><th scope="row">Keys</th><td>The source's own whole-number IDs; the names for Channel and Payment Provider</td><td>Each is unique in its dimension. Microsoft's guidance adds a surrogate key, an index column, only when no single column is unique.</td></tr>
+        <tr><th scope="row">Three provider exports</th><td>Same column names and labels, then one append</td><td>An append matches columns by name. Fee Currency is added because Corvex charges every fee in euros, whatever the payment's currency.</td></tr>
+        <tr><th scope="row">Tidewell's reason codes</th><td>Translated to words</td><td>One Decline Reason column can then be compared across providers.</td></tr>
+        <tr><th scope="row">Channel and Payment Provider</th><td>Reference queries</td><td>They follow the cleaned tables they come from. Microsoft notes that each referencing query runs its source query again at refresh, which costs nothing at these sizes.</td></tr>
+        <tr><th scope="row">Onboarding Cases</th><td>The file read in a staging query, the client lookup in a query that references it</td><td>The privacy firewall lets a query either access a data source or reference other queries, not both. Split this way, nothing breaks the rule.</td></tr>
+        <tr><th scope="row">Staging queries</th><td>Load off</td><td>The provider exports, countries, managers, desks and the raw onboarding export feed the model without becoming tables in it.</td></tr>
+        <tr><th scope="row">Dates</th><td>A date-only column on each fact</td><td>Relationships to the date table need matching data types. Trades get Open Date and Close Date, one date table in two roles.</td></tr>
+        <tr><th scope="row">Order Ref</th><td>Kept on Transactions and Payment Attempts</td><td>Microsoft calls an identifier like this a degenerate dimension: it stays on the fact table. It links an approved attempt to its deposit.</td></tr>
+        <tr><th scope="row">Names</th><td>Business names, no Dim or Fact prefixes</td><td>Report authors see Client, Trades and Account Manager, not source names like <code>platform account_managers</code>.</td></tr>
+        <tr><th scope="row">Relationships</th><td>Automatic detection off</td><td>Several tables now share a column called Client ID. Each relationship is set by hand in the model, with its direction and cardinality chosen on purpose.</td></tr>
       </tbody>
     </table>
   </div>

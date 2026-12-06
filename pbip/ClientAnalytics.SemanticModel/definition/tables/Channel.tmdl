@@ -1,0 +1,26 @@
+table Channel
+	lineageTag: 125d6e4f-c6fe-44d2-aaf9-8f879f273c75
+
+	column Channel
+		dataType: string
+		lineageTag: 380c42c5-766e-4418-a971-80293b660923
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Channel = m
+		mode: import
+		source =
+				let
+				    Source = Client,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Acquisition Channel"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns"),
+				    #"Renamed Columns" = Table.RenameColumns(#"Removed Duplicates",{{"Acquisition Channel", "Channel"}})
+				in
+				    #"Renamed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

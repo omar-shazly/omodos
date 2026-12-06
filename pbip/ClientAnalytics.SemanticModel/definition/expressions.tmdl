@@ -121,3 +121,134 @@ expression 'Tidewell Monthly Totals (check)' =
 
 	annotation PBI_ResultType = Table
 
+expression 'payments pelorus' =
+		let
+		    // every monthly export in the Pelorus folder
+		    Source = Folder.Files(DataFolder & "payments\pelorus"),
+		    #"Kept CSV files" = Table.SelectRows(Source, each [Extension] = ".csv" and [Attributes]?[Hidden]? <> true),
+		    // read each file and promote its first row to headers
+		    #"Parsed files" = Table.AddColumn(#"Kept CSV files", "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+		    // stack the monthly tables into one
+		    #"Combined files" = Table.Combine(#"Parsed files"[Data]),
+		    #"Kept columns" = Table.SelectColumns(#"Combined files", {"merchant_reference", "created_utc", "amount", "currency", "method", "status", "decline_reason", "fee", "card_country"}),
+		    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"merchant_reference", "Order Ref"}, {"created_utc", "Attempt Date"}, {"amount", "Amount"}, {"currency", "Currency"}, {"method", "Payment Method"}, {"status", "Result"}, {"decline_reason", "Decline Reason"}, {"fee", "Fee"}, {"card_country", "Card Country"}}),
+		    // "2025-01-08T08:27:30Z" is UTC: drop the zone, keep the date
+		    #"UTC dates" = Table.TransformColumns(#"Renamed columns", {{"Attempt Date", each DateTime.Date(DateTimeZone.RemoveZone(DateTimeZone.FromText(_))), type date}}),
+		    // card -> Card, APPROVED -> Approved, as Tidewell writes them
+		    #"Proper case" = Table.TransformColumns(#"UTC dates", {{"Payment Method", Text.Proper, type text}, {"Result", Text.Proper, type text}}),
+		    #"Added Fee Currency" = Table.AddColumn(#"Proper case", "Fee Currency", each [Currency], type text),
+		    #"Added Provider" = Table.AddColumn(#"Added Fee Currency", "Provider", each "Pelorus Pay", type text),
+		    #"Set types" = Table.TransformColumnTypes(#"Added Provider", {{"Order Ref", type text}, {"Amount", Currency.Type}, {"Currency", type text}, {"Decline Reason", type text}, {"Fee", Currency.Type}, {"Card Country", type text}}, "en-US")
+		in
+		    #"Set types"
+	lineageTag: aaca6b69-9f22-4167-953f-6567d1b9745d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'payments corvex' =
+		let
+		    Source = Folder.Files(DataFolder & "payments\corvex"),
+		    #"Kept CSV files" = Table.SelectRows(Source, each [Extension] = ".csv" and [Attributes]?[Hidden]? <> true),
+		    #"Parsed files" = Table.AddColumn(#"Kept CSV files", "Data", each Table.PromoteHeaders(Csv.Document([Content], [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]), [PromoteAllScalars = true])),
+		    #"Combined files" = Table.Combine(#"Parsed files"[Data]),
+		    #"Kept columns" = Table.SelectColumns(#"Combined files", {"reference", "timestamp", "amount", "currency", "state", "failure_reason", "fee_amount", "fee_currency"}),
+		    #"Renamed columns" = Table.RenameColumns(#"Kept columns", {{"reference", "Order Ref"}, {"timestamp", "Attempt Date"}, {"amount", "Amount"}, {"currency", "Currency"}, {"state", "Result"}, {"failure_reason", "Decline Reason"}, {"fee_amount", "Fee"}, {"fee_currency", "Fee Currency"}}),
+		    // "2025-01-14 10:07:19" is UTC: keep the date
+		    #"UTC dates" = Table.TransformColumns(#"Renamed columns", {{"Attempt Date", each DateTime.Date(DateTime.FromText(_, [Format = "yyyy-MM-dd HH:mm:ss", Culture = "en-US"])), type date}}),
+		    // Corvex's codes -> the words the other providers use
+		    #"Result labels" = Table.TransformColumns(#"UTC dates", {{"Result", each Record.FieldOrDefault([success = "Approved", failed = "Declined"], _, _), type text}}),
+		    #"Reason labels" = Table.TransformColumns(#"Result labels", {{"Decline Reason", each Record.FieldOrDefault([insufficient_balance = "Insufficient funds", user_cancelled = "Cancelled by client", risk_rejected = "Rejected by risk checks"], _, _), type text}}),
+		    // Omodos's platform records every Corvex payment as an e-wallet payment
+		    #"Added Payment Method" = Table.AddColumn(#"Reason labels", "Payment Method", each "E-wallet", type text),
+		    #"Added Provider" = Table.AddColumn(#"Added Payment Method", "Provider", each "Corvex", type text),
+		    #"Set types" = Table.TransformColumnTypes(#"Added Provider", {{"Order Ref", type text}, {"Amount", Currency.Type}, {"Currency", type text}, {"Fee", Currency.Type}, {"Fee Currency", type text}}, "en-US")
+		in
+		    #"Set types"
+	lineageTag: dad865ad-c803-4d77-8420-08ed22397674
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'platform account_managers' =
+		let
+		  Source = PostgreSQL.Database(ServerName, DatabaseName),
+		  #"Navigation 1" = Source{[Schema = "platform", Item = "account_managers"]}[Data]
+		in
+		  #"Navigation 1"
+	lineageTag: 93ba792d-c97a-4574-b41a-952c9f629c21
+
+	annotation PBI_ResultType = Table
+
+expression 'platform countries' =
+		let
+		  Source = PostgreSQL.Database(ServerName, DatabaseName),
+		  #"Navigation 1" = Source{[Schema = "platform", Item = "countries"]}[Data]
+		in
+		  #"Navigation 1"
+	lineageTag: ffc9bfa8-8504-4e30-abd2-27a086f2ca0b
+
+	annotation PBI_ResultType = Table
+
+expression 'platform desks' =
+		let
+		  Source = PostgreSQL.Database(ServerName, DatabaseName),
+		  #"Navigation 1" = Source{[Schema = "platform", Item = "desks"]}[Data]
+		in
+		  #"Navigation 1"
+	lineageTag: 73662c1d-46aa-4980-bb2c-82fa8bb2ba0c
+
+	annotation PBI_ResultType = Table
+
+expression 'payments tidewell' =
+		let
+		    Source = Folder.Files(DataFolder & "payments\tidewell"),
+		    #"Filtered Hidden Files1" = Table.SelectRows(Source, each [Attributes]?[Hidden]? <> true),
+		    #"Invoke Custom Function1" = Table.AddColumn(#"Filtered Hidden Files1", "Transform File", each #"Transform File"([Content])),
+		    #"Renamed Columns1" = Table.RenameColumns(#"Invoke Custom Function1", {"Name", "Source.Name"}),
+		    #"Removed Other Columns1" = Table.SelectColumns(#"Renamed Columns1", {"Source.Name", "Transform File"}),
+		    #"Expanded Table Column1" = Table.ExpandTableColumn(#"Removed Other Columns1", "Transform File", Table.ColumnNames(#"Transform File"(#"Sample File"))),
+		    #"Removed Columns" = Table.RemoveColumns(#"Expanded Table Column1",{"Source.Name", "TransactionID"}),
+		    #"Replaced Value" = Table.ReplaceValue(#"Removed Columns","n/a","0",Replacer.ReplaceText,{"Fee"}),
+		    #"Set types (day-first dates)" = Table.TransformColumnTypes(#"Replaced Value", {{"OrderRef", type text}, {"Date", type datetime}, {"Amount", Currency.Type}, {"Currency", type text}, {"PaymentMethod", type text}, {"Result", type text}, {"ReasonCode", type text}, {"Fee", Currency.Type}}, "en-GB"),
+		    #"Inserted Date" = Table.AddColumn(#"Set types (day-first dates)", "Date.1", each DateTime.Date([Date]), type date),
+		    #"Renamed Columns" = Table.RenameColumns(#"Inserted Date",{{"Date.1", "Attempt Date"}}),
+		    #"Added Custom" = Table.AddColumn(#"Renamed Columns", "Provider", each "Tidewell Payments", type text),
+		    // Tidewell sends card response codes; the other providers send words
+		    #"Reason codes as text" = Table.TransformColumns(#"Added Custom", {{"ReasonCode", each Record.FieldOrDefault([#"51" = "Insufficient funds", #"05" = "Do not honour", #"65" = "Authentication required", #"59" = "Suspected fraud", #"54" = "Card expired"], _, _), type text}}),
+		    #"Renamed to model names" = Table.RenameColumns(#"Reason codes as text", {{"OrderRef", "Order Ref"}, {"PaymentMethod", "Payment Method"}, {"ReasonCode", "Decline Reason"}}),
+		    #"Removed time" = Table.RemoveColumns(#"Renamed to model names", {"Date"}),
+		    #"Added Fee Currency" = Table.AddColumn(#"Removed time", "Fee Currency", each [Currency], type text)
+		in
+		    #"Added Fee Currency"
+	lineageTag: 9120eee4-5bad-410d-b223-c7926443a70b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'onboarding vendor export' =
+		let
+		    Source = Json.Document(File.Contents(DataFolder & "onboarding\identity_checks.json")),
+		    cases = Source[cases],
+		    #"Converted to Table" = Table.FromList(cases, Splitter.SplitByNothing(), null, null, ExtraValues.Error),
+		    #"Expanded Column1" = Table.ExpandRecordColumn(#"Converted to Table", "Column1", {"case_id", "client_reference", "opened_at", "status", "applicant", "events"}, {"case_id", "client_reference", "opened_at", "status", "applicant", "events"}),
+		    #"Expanded events" = Table.ExpandListColumn(#"Expanded Column1", "events"),
+		    #"Expanded events1" = Table.ExpandRecordColumn(#"Expanded events", "events", {"type", "at"}, {"type", "at"}),
+		    #"Times to UTC" = Table.TransformColumns(#"Expanded events1", {{"opened_at", each DateTimeZone.RemoveZone(DateTimeZone.FromText(_)), type datetime}, {"at", each DateTimeZone.RemoveZone(DateTimeZone.FromText(_)), type datetime}}),
+		    #"Replaced Value" = Table.ReplaceValue(#"Times to UTC",null,"no events",Replacer.ReplaceValue,{"type"}),
+		    #"Expanded applicant" = Table.ExpandRecordColumn(#"Replaced Value", "applicant", {"residence_country"}, {"residence_country"}),
+		    #"Pivoted Column" = Table.Pivot(#"Expanded applicant", List.Distinct(#"Expanded applicant"[#"type"]), "type", "at", List.Min),
+		    #"Removed Columns" = Table.RemoveColumns(#"Pivoted Column",{"no events"}),
+		    #"Renamed Columns" = Table.RenameColumns(#"Removed Columns", {{"case_id", "Case ID"}, {"client_reference", "Client Reference"}, {"opened_at", "Opened At"}, {"status", "Status"}, {"residence_country", "Residence Country"}, {"document_uploaded", "First Document Uploaded At"}, {"check_completed", "First Check Completed At"}, {"case_approved", "Approved At"}, {"case_rejected", "Rejected At"}}),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Renamed Columns",{{"Case ID", type text}, {"Client Reference", type text}, {"Status", type text}, {"Residence Country", type text}, {"Opened At", type datetime}, {"First Document Uploaded At", type datetime}, {"First Check Completed At", type datetime}, {"Approved At", type datetime}, {"Rejected At", type datetime}})
+		in
+		    #"Changed Type"
+	lineageTag: 5f464d03-fdaf-4ada-b09f-6661d4d3c8c6
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

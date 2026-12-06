@@ -1,0 +1,79 @@
+table 'Daily Balances'
+	lineageTag: 908bbe64-1e95-42b3-a121-a808e81ac581
+
+	column 'Balance Date'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 17765a37-8d96-4a64-9142-4b40353be0f7
+		summarizeBy: none
+		sourceColumn: Balance Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Account ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 04b5363d-81fb-4ea5-b582-4d15d4b955ec
+		summarizeBy: count
+		sourceColumn: Account ID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Balance
+		dataType: double
+		lineageTag: 80d7126d-74ea-46a9-a069-58c1bc7c5308
+		summarizeBy: sum
+		sourceColumn: Balance
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Equity
+		dataType: double
+		lineageTag: 39a20821-04d3-4845-9341-99a6e5c274e2
+		summarizeBy: sum
+		sourceColumn: Equity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Open Positions'
+		dataType: int64
+		formatString: 0
+		lineageTag: 90f9d41a-d275-41eb-8cef-016fdefe6346
+		summarizeBy: sum
+		sourceColumn: Open Positions
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Client ID'
+		dataType: int64
+		formatString: 0
+		lineageTag: 03c6e285-7660-4907-a367-bea9f5abf1fb
+		summarizeBy: count
+		sourceColumn: Client ID
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Daily Balances' = m
+		mode: import
+		source =
+				let
+				  Source = PostgreSQL.Database(ServerName, DatabaseName),
+				  #"Navigation 1" = Source{[Schema = "platform", Item = "account_balances_daily"]}[Data],
+				  #"Merged Account" = Table.NestedJoin(#"Navigation 1", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
+				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID"}, {"Client ID"}),
+				  #"Renamed columns" = Table.RenameColumns(#"Expanded Account", {{"balance_date", "Balance Date"}, {"account_id", "Account ID"}, {"balance", "Balance"}, {"equity", "Equity"}, {"open_positions", "Open Positions"}}),
+				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Balance Date", "Account ID", "Client ID", "Balance", "Equity", "Open Positions"}),
+				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}})
+				in
+				  #"Set types"
+
+	annotation PBI_ResultType = Table
+
+	annotation PBI_NavigationStepName = Navigation
+

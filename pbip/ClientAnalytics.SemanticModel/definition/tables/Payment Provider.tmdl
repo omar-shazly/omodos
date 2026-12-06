@@ -1,0 +1,25 @@
+table 'Payment Provider'
+	lineageTag: 2b77cd35-55a6-482f-a47f-60202e490b84
+
+	column Provider
+		dataType: string
+		lineageTag: 8b913e2f-a9d2-4229-a8b3-9cbd39a0336c
+		summarizeBy: none
+		sourceColumn: Provider
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Payment Provider' = m
+		mode: import
+		source =
+				let
+				    Source = #"Payment Attempts",
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"Provider"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns")
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

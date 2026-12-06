@@ -19,20 +19,19 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["ServerName","DatabaseName","platform account_balances_daily","platform account_managers","platform accounts","platform clients","platform countries","platform desks","platform instruments","platform trades","platform transactions","country_spellings","DataFolder","payments tidewell","Sample File","Parameter1","Transform Sample File","Transform File","Tidewell Monthly Totals (check)","Marketing Spend","KPI Targets","Onboarding Cases"]
+annotation PBI_QueryOrder = ["ServerName","DatabaseName","Daily Balances","platform account_managers","Account","Client","platform countries","platform desks","Instrument","Trades","Transactions","country_spellings","DataFolder","payments tidewell","Sample File","Parameter1","Transform Sample File","Transform File","Tidewell Monthly Totals (check)","Marketing Spend","KPI Targets","onboarding vendor export","payments pelorus","payments corvex","Payment Attempts","Channel","Payment Provider","Onboarding Cases"]
 
-ref table 'platform account_balances_daily'
-ref table 'platform account_managers'
-ref table 'platform accounts'
-ref table 'platform clients'
-ref table 'platform countries'
-ref table 'platform desks'
-ref table 'platform instruments'
-ref table 'platform trades'
-ref table 'platform transactions'
-ref table 'payments tidewell'
+ref table 'Daily Balances'
+ref table Account
+ref table Client
+ref table Instrument
+ref table Trades
+ref table Transactions
 ref table 'Marketing Spend'
 ref table 'KPI Targets'
+ref table 'Payment Attempts'
+ref table Channel
+ref table 'Payment Provider'
 ref table 'Onboarding Cases'
 
 ref cultureInfo en-US
