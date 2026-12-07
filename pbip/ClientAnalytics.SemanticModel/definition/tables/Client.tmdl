@@ -5,7 +5,7 @@ table Client
 		dataType: int64
 		formatString: 0
 		lineageTag: 5b916c8a-e678-4a48-a2ba-13564890f15b
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Client ID
 
 		annotation SummarizationSetBy = Automatic
@@ -47,9 +47,12 @@ table Client
 
 	column 'Acquisition Channel'
 		dataType: string
+		isHidden
 		lineageTag: 27080bc3-21a7-4712-bf01-9105afb5133d
 		summarizeBy: none
 		sourceColumn: Acquisition Channel
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -73,6 +76,7 @@ table Client
 	column Country
 		dataType: string
 		lineageTag: 51b4be77-09fe-4ebd-ac8f-d3fcbbd4b6a9
+		dataCategory: Country
 		summarizeBy: none
 		sourceColumn: Country
 
@@ -85,6 +89,20 @@ table Client
 		sourceColumn: Region
 
 		annotation SummarizationSetBy = Automatic
+
+	column 'Registered Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: d6babfa3-919e-4c07-afee-654dd9133d16
+		summarizeBy: none
+		sourceColumn: Registered Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition Client = m
 		mode: import
@@ -106,9 +124,11 @@ table Client
 				  // one extra row for facts whose client is missing from the CRM
 				  #"Added Unknown client" = Table.Combine({#"Unknown country", Table.FromRecords({[client_id = -1, first_name = "Unknown client", acquisition_channel = "Unknown", country_name = "Unknown", region = "Unknown"]})}),
 				  #"Renamed columns" = Table.RenameColumns(#"Added Unknown client", {{"client_id", "Client ID"}, {"first_name", "First Name"}, {"last_name", "Last Name"}, {"email", "Email"}, {"date_of_birth", "Date of Birth"}, {"acquisition_channel", "Acquisition Channel"}, {"registered_at", "Registered At"}, {"country_code", "Country Code"}, {"country_name", "Country"}, {"region", "Region"}}),
-				  #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Client ID", Int64.Type}, {"First Name", type text}, {"Last Name", type text}, {"Email", type text}, {"Date of Birth", type date}, {"Acquisition Channel", type text}, {"Registered At", type datetime}, {"Country Code", type text}, {"Country", type text}, {"Region", type text}})
+				  #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Client ID", Int64.Type}, {"First Name", type text}, {"Last Name", type text}, {"Email", type text}, {"Date of Birth", type date}, {"Acquisition Channel", type text}, {"Registered At", type datetime}, {"Country Code", type text}, {"Country", type text}, {"Region", type text}}),
+				    #"Inserted Date" = Table.AddColumn(#"Set types", "Date", each DateTime.Date([Registered At]), type date),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Date",{{"Date", "Registered Date"}})
 				in
-				  #"Set types"
+				  #"Renamed Columns"
 
 	annotation PBI_ResultType = Table
 

@@ -33,6 +33,8 @@ ref table 'Payment Attempts'
 ref table Channel
 ref table 'Payment Provider'
 ref table 'Onboarding Cases'
+ref table Date
+ref table 'Registration Date'
 
 ref cultureInfo en-US
 

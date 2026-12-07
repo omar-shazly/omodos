@@ -1,0 +1,113 @@
+/// The model's marked date table. Filters every fact by its event date; Trades by open date, and by close date through an inactive relationship.
+table Date
+	lineageTag: 4f47ae04-d210-4763-80c4-597e8251034b
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: Long Date
+		lineageTag: c8e5c3bc-ae15-439d-a88e-df1b0be0f630
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		formatString: 0
+		lineageTag: 65868d5c-77a2-4687-a832-0d8cc1b9aee0
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		lineageTag: 500fc478-baee-4617-a546-85f7cd04dd08
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		isHidden
+		formatString: 0
+		lineageTag: caafd03a-54b6-4137-b62a-7d5e83eb2b98
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = User
+
+	column Month
+		lineageTag: 6883baa7-ab2d-4746-994c-44779daa3e62
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		formatString: Long Date
+		lineageTag: 836da3aa-fe70-4bef-b576-b74246094fe9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Start]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Month Year'
+		lineageTag: 68dafc3f-30d4-4b78-accd-191395067370
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Year]
+		sortByColumn: 'Month Start'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Weekday Number'
+		isHidden
+		formatString: 0
+		lineageTag: 0dc9375b-c3be-4699-90e8-3e098a3185c1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday Number]
+
+		annotation SummarizationSetBy = User
+
+	column Weekday
+		lineageTag: 3c09e964-5efb-4de7-a155-7f496e0d3099
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Weekday]
+		sortByColumn: 'Weekday Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source =
+				
+				VAR FirstYear = YEAR ( MIN ( Client[Registered At] ) )
+				VAR LastYear = YEAR ( MAX ( 'Daily Balances'[Balance Date] ) )
+				RETURN
+				    ADDCOLUMNS (
+				        CALENDAR ( DATE ( FirstYear, 1, 1 ), DATE ( LastYear, 12, 31 ) ),
+				        "Year", YEAR ( [Date] ),
+				        "Quarter", "Q" & QUARTER ( [Date] ),
+				        "Month Number", MONTH ( [Date] ),
+				        "Month", FORMAT ( [Date], "mmm" ),
+				        "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				        "Month Year", FORMAT ( [Date], "mmm yyyy" ),
+				        "Weekday Number", WEEKDAY ( [Date], 2 ),
+				        "Weekday", FORMAT ( [Date], "ddd" )
+				    )
+
+	annotation PBI_Id = fd141e0d7c5b424abaf0087a96c8391d
+

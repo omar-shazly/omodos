@@ -3,9 +3,12 @@ table 'Payment Attempts'
 
 	column Provider
 		dataType: string
+		isHidden
 		lineageTag: 7c5e62c5-7c88-4990-a936-fb4862050985
 		summarizeBy: none
 		sourceColumn: Provider
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -19,10 +22,13 @@ table 'Payment Attempts'
 
 	column 'Attempt Date'
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: f2678cd2-a3ff-4d50-a524-2c3a9106cf99
 		summarizeBy: none
 		sourceColumn: Attempt Date
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -54,14 +60,14 @@ table 'Payment Attempts'
 
 	column Amount
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: #,0.00
 		lineageTag: fe040c96-cf8f-4796-8f3f-9cb157602e17
 		summarizeBy: sum
 		sourceColumn: Amount
 
-		annotation SummarizationSetBy = Automatic
+		changedProperty = DataType
 
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+		annotation SummarizationSetBy = Automatic
 
 	column Currency
 		dataType: string
@@ -73,14 +79,14 @@ table 'Payment Attempts'
 
 	column Fee
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: #,0.00
 		lineageTag: ee998548-36f7-46b0-b6a5-16b59197e8cb
 		summarizeBy: sum
 		sourceColumn: Fee
 
-		annotation SummarizationSetBy = Automatic
+		changedProperty = DataType
 
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+		annotation SummarizationSetBy = Automatic
 
 	column 'Fee Currency'
 		dataType: string

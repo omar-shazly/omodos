@@ -1,0 +1,59 @@
+/// The day each client registered. Filters Client, and through Client every client fact, for registration cohorts.
+table 'Registration Date'
+	lineageTag: 98ee9b65-ab58-4374-b4b9-9aed0fb15486
+
+	column 'Registration Date'
+		formatString: Long Date
+		lineageTag: fa3796fb-fb19-4030-8d88-90e71f896a2d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Registration Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Registration Year'
+		formatString: 0
+		lineageTag: 6ea87a1b-1afb-4985-b754-4fd3e4a285a3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Registration Year]
+
+		annotation SummarizationSetBy = User
+
+	column 'Registration Month'
+		lineageTag: c0912b97-ee95-4e55-9d3e-aadf5a2fbdcc
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Registration Month]
+		sortByColumn: 'Registration Month Start'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Registration Month Start'
+		isHidden
+		formatString: Long Date
+		lineageTag: 396da08a-32a0-404f-9536-a8c46e0edc98
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Registration Month Start]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition 'Registration Date' = calculated
+		mode: import
+		source =
+				
+				SELECTCOLUMNS (
+				    'Date',
+				    "Registration Date", 'Date'[Date],
+				    "Registration Year", 'Date'[Year],
+				    "Registration Month", 'Date'[Month Year],
+				    "Registration Month Start", 'Date'[Month Start]
+				)
+
+	annotation PBI_Id = a9a8d20469c94f4abac278b151b4bb93
+

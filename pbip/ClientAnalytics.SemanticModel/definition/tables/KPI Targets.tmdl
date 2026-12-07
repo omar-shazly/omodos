@@ -3,10 +3,13 @@ table 'KPI Targets'
 
 	column Month
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 9e2bbe86-1b75-47c3-b132-43c4f145cd09
 		summarizeBy: none
 		sourceColumn: Month
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -32,14 +35,12 @@ table 'KPI Targets'
 
 	column 'Net Deposits'
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		lineageTag: 6e36c3eb-bd85-4f26-a3e6-8797d2d41340
 		summarizeBy: sum
 		sourceColumn: Net Deposits
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	partition 'KPI Targets' = m
 		mode: import

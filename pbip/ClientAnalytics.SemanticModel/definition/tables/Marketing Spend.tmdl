@@ -3,18 +3,24 @@ table 'Marketing Spend'
 
 	column Channel
 		dataType: string
+		isHidden
 		lineageTag: 20f2b425-3236-4076-8dca-0ab188d098be
 		summarizeBy: none
 		sourceColumn: Channel
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
 	column Month
 		dataType: dateTime
+		isHidden
 		formatString: Long Date
 		lineageTag: 7977e421-0c8b-4644-acc2-5dedf07c35b0
 		summarizeBy: none
 		sourceColumn: Month
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -22,14 +28,12 @@ table 'Marketing Spend'
 
 	column Spend
 		dataType: decimal
-		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		lineageTag: 4fd3b125-f4a2-4495-a2e8-ac9c8bdd6d67
 		summarizeBy: sum
 		sourceColumn: Spend
 
 		annotation SummarizationSetBy = Automatic
-
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
 	partition 'Marketing Spend' = m
 		mode: import

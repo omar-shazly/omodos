@@ -5,10 +5,10 @@ table Account
 		dataType: int64
 		formatString: 0
 		lineageTag: 8824205b-6c69-4472-9931-407f9d1e7712
-		summarizeBy: count
+		summarizeBy: none
 		sourceColumn: Account ID
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Account Type'
 		dataType: string
@@ -30,10 +30,10 @@ table Account
 		dataType: int64
 		formatString: 0
 		lineageTag: cba74187-7a7b-40d9-b7a3-0dc2cd02e804
-		summarizeBy: sum
+		summarizeBy: none
 		sourceColumn: Leverage
 
-		annotation SummarizationSetBy = Automatic
+		annotation SummarizationSetBy = User
 
 	column 'Account Status'
 		dataType: string
@@ -63,10 +63,13 @@ table Account
 
 	column 'Client ID'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: f8c6aac1-b887-4cad-bb4a-4456f93ae586
 		summarizeBy: count
 		sourceColumn: Client ID
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

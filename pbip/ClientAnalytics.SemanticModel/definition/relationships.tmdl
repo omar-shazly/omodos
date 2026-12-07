@@ -1,0 +1,85 @@
+relationship ded34843-a659-b442-750b-8442eca549ac
+	fromColumn: Transactions.'Client ID'
+	toColumn: Client.'Client ID'
+
+relationship b53112be-de97-d16b-2b4d-b42d33df0a81
+	fromColumn: Trades.'Client ID'
+	toColumn: Client.'Client ID'
+
+relationship d75e5d37-f45e-4fbb-96b0-e63a4ec89596
+	fromColumn: 'Daily Balances'.'Client ID'
+	toColumn: Client.'Client ID'
+
+relationship ac276c8c-4d6b-2d6a-0879-d09e027b4815
+	fromColumn: Transactions.'Account ID'
+	toColumn: Account.'Account ID'
+
+relationship 711b2ca7-15bd-07d8-e2d9-e29dea3f4f4f
+	fromColumn: Trades.'Account ID'
+	toColumn: Account.'Account ID'
+
+relationship 9f05abc2-30f6-d1de-f36e-79b7e1551711
+	fromColumn: 'Daily Balances'.'Account ID'
+	toColumn: Account.'Account ID'
+
+relationship 6daeb3e2-17b8-26d2-fc88-d47778f1e67b
+	fromColumn: Trades.'Instrument ID'
+	toColumn: Instrument.'Instrument ID'
+
+relationship e812bf2d-b4b6-85af-d402-0f1f2d22c2a7
+	fromColumn: 'Payment Attempts'.Provider
+	toColumn: 'Payment Provider'.Provider
+
+relationship b4f5890e-358b-e5bc-ec28-9641fe37dc2b
+	fromColumn: Transactions.Provider
+	toColumn: 'Payment Provider'.Provider
+
+relationship 1dc7d1ae-9005-18f2-8b10-7b5fef976e35
+	fromColumn: 'Marketing Spend'.Channel
+	toColumn: Channel.Channel
+
+relationship 730a5a82-504c-f29c-0174-228edf93461f
+	fromColumn: Client.'Acquisition Channel'
+	toColumn: Channel.Channel
+
+relationship 33593a72-c781-2791-0156-3a364dcf258e
+	fromColumn: Transactions.'Transaction Date'
+	toColumn: Date.Date
+
+relationship 381c8496-b46f-8f4a-1ebe-3d77dfcebece
+	fromColumn: Trades.'Open Date'
+	toColumn: Date.Date
+
+relationship 00f3b315-4260-8a69-9fe3-308599189266
+	isActive: false
+	fromColumn: Trades.'Close Date'
+	toColumn: Date.Date
+
+relationship 70ae84d1-3c0b-d2ba-6fb5-b834c5a08ad2
+	fromColumn: 'Daily Balances'.'Balance Date'
+	toColumn: Date.Date
+
+relationship a7c40cfb-bda0-c5ef-d133-1d2aacce5ab8
+	fromColumn: 'Payment Attempts'.'Attempt Date'
+	toColumn: Date.Date
+
+relationship eea003d8-909e-93bf-765e-d10de8b83022
+	fromColumn: 'Onboarding Cases'.'Client ID'
+	toColumn: Client.'Client ID'
+
+relationship 59d5a392-db8a-0fc8-4a21-5318e6dbdebf
+	fromColumn: 'Onboarding Cases'.'Opened Date'
+	toColumn: Date.Date
+
+relationship 1a5a7c73-1f42-2762-fe19-bfddf713f8a9
+	fromColumn: 'Marketing Spend'.Month
+	toColumn: Date.Date
+
+relationship 78c8d6bf-5123-fe1e-c11d-19412cb08155
+	fromColumn: Client.'Registered Date'
+	toColumn: 'Registration Date'.'Registration Date'
+
+relationship 1ceb21f9-d4fe-82d6-9f9f-1eca40a0e170
+	fromColumn: 'KPI Targets'.Month
+	toColumn: Date.Date
+

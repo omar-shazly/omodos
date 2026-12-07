@@ -19,7 +19,7 @@
   <div class="fictional"><strong>Fictional case.</strong> The company, its people, systems and data are invented for this portfolio. Any resemblance to a real firm is coincidental. All data is synthetic.</div>
   <h1>Client Analytics</h1>
   <p class="lede">One semantic model and a multi-page report that follow Omodos's clients from registration to deposits, trading and retention, then publish them to the Power BI service with each account manager limited to their own clients.</p>
-  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. The semantic model, with its relationships, date table and DAX measures, comes next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
+  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. Semantic model in progress: the relationships, the date table, role-playing dates and the table and column properties are built; the DAX measures come next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
 
   <h2 id="prepare">1. Data preparation <span class="status done">Done</span></h2>
   <p>Connecting Power BI to the PostgreSQL trading database, the payment-provider CSV folder, the Excel workbook and the JSON feed; profiling and cleaning the planted defects; and shaping the result into fact and dimension tables in Power Query.</p>
@@ -420,9 +420,105 @@ in
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (5.7 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data">synthetic data and load script</a></p>
-  <h2 id="model">2. Semantic model and DAX <span class="status planned">Planned</span></h2>
-  <p>A star schema with one date table and role-playing dates, measures for deposits, conversion, revenue, active traders and retention, semi-additive client balances, time intelligence through a calculation group, and performance tuning.</p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (5.8 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data">synthetic data and load script</a></p>
+  <h2 id="model">2. Semantic model and DAX <span class="status progress">In progress</span></h2>
+  <p>A star schema with one date table and role-playing dates, measures for deposits, conversion, revenue, active traders and retention, semi-additive client balances, time intelligence through a calculation group, and performance tuning. The relationships, the date tables and the table and column properties are in; the DAX measures come next.</p>
+
+  <h3 id="dates">A common date table and role-playing dates</h3>
+  <p>Every fact carries a date, and a report needs them all on one calendar, so that deposits, trades and marketing spend for the same month sit side by side. Power BI's auto date/time would build a hidden calendar for each date column instead, and those can't filter several tables at once, so it's switched off and the model has one Date table of its own. The sources hold no date table, so Date is a DAX <strong>calculated table</strong>: a table defined by a formula and computed at each refresh, the way Microsoft suggests when a date table has to be generated. Its range comes from the data, from 1 January of the first registration year to 31 December of the last balance year, so it grows at refresh and always covers whole years: 730 days for 2025 and 2026.</p>
+<pre><code>Date =
+VAR FirstYear = YEAR ( MIN ( Client[Registered At] ) )
+VAR LastYear = YEAR ( MAX ( 'Daily Balances'[Balance Date] ) )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( DATE ( FirstYear, 1, 1 ), DATE ( LastYear, 12, 31 ) ),
+        "Year", YEAR ( [Date] ),
+        "Quarter", "Q" &amp; QUARTER ( [Date] ),
+        "Month Number", MONTH ( [Date] ),
+        "Month", FORMAT ( [Date], "mmm" ),
+        "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+        "Month Year", FORMAT ( [Date], "mmm yyyy" ),
+        "Weekday Number", WEEKDAY ( [Date], 2 ),
+        "Weekday", FORMAT ( [Date], "ddd" )
+    )</code></pre>
+  <p>Date is <strong>marked as the date table</strong>, with its Date column as the key. Power BI checks that the column is unique, has no blanks and skips no days, and the time intelligence functions used in the next part (year to date, same period last year) depend on the mark. Month, Month Year and Weekday sort by hidden number columns, so January comes before April rather than after it.</p>
+  <p>Some facts carry more than one date, and then Date plays more than one <strong>role</strong>. The model handles the two cases differently, following Microsoft's guidance on active and inactive relationships:</p>
+  <ul>
+    <li><strong>A trade's close date</strong> has an inactive relationship from Date, drawn dashed in the diagrams. Nearly every question about trades is asked by open date, the close date is blank while a position is open, and no visual needs both at once. A measure switches the relationship on with <code>USERELATIONSHIP</code> when it needs closed trades.</li>
+    <li><strong>A client's registration date</strong> has a table of its own, Registration Date, related to Client. Retention needs both roles in the same visual: activity by calendar month (Date) for each registration month, or cohort (Registration Date). With a single Date table, one filter would have to stand for both dates at once; a second table lets each role take a filter of its own.</li>
+  </ul>
+<pre><code>Registration Date =
+SELECTCOLUMNS (
+    'Date',
+    "Registration Date", 'Date'[Date],
+    "Registration Year", 'Date'[Year],
+    "Registration Month", 'Date'[Month Year],
+    "Registration Month Start", 'Date'[Month Start]
+)</code></pre>
+  <p>A copy made this way brings only the columns, under names that say which role they play; sort orders and formats are set again on the copy.</p>
+
+  <h3 id="relationships">Relationships</h3>
+  <p>A relationship lets a filter on one table reach another: pick a country in Client, and Transactions, Trades and Daily Balances show only that country's clients. The model has 21 relationships, all <strong>one-to-many</strong> (one row in the dimension, many in the fact) and all filtering in a <strong>single direction</strong>, from the dimension to the fact. Filters that also flow back from fact to dimension, bi-directional filtering, are avoided: Microsoft warns they can make filter paths ambiguous and slow queries down.</p>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Dimension (one side)</th><th scope="col">Filters (many side)</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Client, on Client ID</th><td>Transactions, Trades, Daily Balances, Onboarding Cases</td></tr>
+        <tr><th scope="row">Account, on Account ID</th><td>Transactions, Trades, Daily Balances</td></tr>
+        <tr><th scope="row">Instrument, on Instrument ID</th><td>Trades</td></tr>
+        <tr><th scope="row">Payment Provider, on Provider</th><td>Transactions, Payment Attempts</td></tr>
+        <tr><th scope="row">Channel, on Channel</th><td>Marketing Spend; Client, on its Acquisition Channel</td></tr>
+        <tr><th scope="row">Date, on Date</th><td>Transactions, Trades (Open Date; Close Date inactive), Daily Balances, Payment Attempts, Onboarding Cases, Marketing Spend, KPI Targets</td></tr>
+        <tr><th scope="row">Registration Date, on Registration Date</th><td>Client, on its Registered Date</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><strong>Two relationships Power BI proposed wrongly.</strong> Power BI suggests a cardinality from the data it finds. Twice it suggested one-to-one: every client has exactly one onboarding case today, and KPI Targets has one row per month, so the column on each side was unique. A one-to-one relationship always filters both ways. With Client and Onboarding Cases related that way, the next relationship, Date to Onboarding Cases, was refused: a filter on Date could now reach Daily Balances directly and also through Onboarding Cases and Client, two paths between the same tables, which Power BI calls ambiguous. Both were set to one-to-many, which is what the data means: a case isn't a client, and a client can be checked again.</p>
+  <p><strong>Monthly facts.</strong> Marketing Spend and KPI Targets hold one row per month, with each month stored as its first day. They relate to Date one-to-many on that day, Microsoft's pattern for facts at a higher grain than the date table; their measures will return blank when a visual goes below month level.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/model-all-tables.png"><img src="../assets/img/client-analytics/model-all-tables.png" width="2128" height="1336" alt="Power BI Desktop's Model view showing all 14 tables. The dimensions Instrument, Account, Client, Payment Provider and Channel are in the top row; the facts Trades, Daily Balances, Transactions, Payment Attempts, Onboarding Cases, Marketing Spend and KPI Targets in the middle row; Registration Date and Date in the bottom row. Lines run from each dimension, marked 1, to the facts it filters, marked with an asterisk. Date's lines reach every fact, and the one to Trades' Close Date is dashed. Key and date columns on the facts show a hidden icon." loading="lazy"></a>
+    <figcaption>The whole model: dimensions on top, facts in the middle, the two date tables below. Select the picture to see it full size.</figcaption>
+  </figure>
+  <p>On one canvas, seven facts sharing the same dimensions mean crossing lines. The model view therefore has three more layouts, each a star of one subject with only the tables it uses:</p>
+  <figure>
+    <a href="../assets/img/client-analytics/model-trading.png"><img src="../assets/img/client-analytics/model-trading.png" width="1944" height="1256" alt="The Trading layout. Trades and Daily Balances in the middle, with Instrument, Account and Client above and Date below. Instrument filters Trades; Account and Client filter both facts. Date has three lines: solid to Trades' Open Date and to Daily Balances' Balance Date, dashed to Trades' Close Date. Each table card is collapsed to its key columns." loading="lazy"></a>
+    <figcaption>Trading: Trades and Daily Balances. The dashed line is the inactive close-date relationship.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/model-payments.png"><img src="../assets/img/client-analytics/model-payments.png" width="1698" height="1218" alt="The Payments layout. Transactions and Payment Attempts in the middle, with Client, Account and Payment Provider above and Date below. Client and Account filter Transactions; Payment Provider filters both Transactions and Payment Attempts; Date filters both. Each table card is collapsed to its key columns." loading="lazy"></a>
+    <figcaption>Payments: deposits and withdrawals, and the payment attempts behind them, share Payment Provider and Date.</figcaption>
+  </figure>
+  <figure>
+    <a href="../assets/img/client-analytics/model-acquisition.png"><img src="../assets/img/client-analytics/model-acquisition.png" width="2036" height="1219" alt="The Acquisition layout. Client and Channel at the top; Onboarding Cases, Marketing Spend and KPI Targets in the middle; Registration Date and Date at the bottom. Channel filters Client and Marketing Spend; Client filters Onboarding Cases; Registration Date filters Client; Date filters Onboarding Cases, Marketing Spend and KPI Targets. Each table card is collapsed to its key columns." loading="lazy"></a>
+    <figcaption>Acquisition: one Channel filters both marketing spend and the clients it brought in, and Registration Date filters Client for cohorts.</figcaption>
+  </figure>
+
+  <h3 id="properties">Table and column properties</h3>
+  <p>Properties decide how the model looks to whoever builds reports on it. Report authors should filter with a dimension's column, which reaches every fact, so the key and date columns on the facts are hidden. Hiding is tidiness, not security: hidden columns can still be queried, and access to data is controlled by row-level security, which comes later. ID columns, and attributes such as Leverage and Contract Size, are set not to summarize, so a table visual doesn't add them up. Money columns show two decimals and a thousands separator: euros with €, Notional USD with $, and columns that mix currencies, such as each account's base-currency balances, with no symbol. Client's Country is categorized as a country, so maps place it correctly, and Date, Registration Date and Daily Balances have descriptions that show as tooltips in the Data pane.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">Choice</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Date table</th><td>One DAX calculated table, built with <code>CALENDAR</code>; auto date/time off</td><td>The sources have no date table, and Microsoft suggests DAX when one has to be generated. Auto date/time makes a hidden calendar per column, which can't filter several facts.</td></tr>
+        <tr><th scope="row">Date range</th><td>Whole years, from the data</td><td>It grows at refresh with no edit, and time intelligence needs whole years.</td></tr>
+        <tr><th scope="row">Marked as date table</th><td>Yes</td><td>The classic time intelligence functions need the mark. Microsoft's newer calendar-based time intelligence is still a preview feature, and the project keeps previews off.</td></tr>
+        <tr><th scope="row">Trade close date</th><td>Inactive relationship, switched on in measures with <code>USERELATIONSHIP</code></td><td>One date used almost always, the other sometimes blank, never both at once: the case Microsoft describes for an inactive relationship.</td></tr>
+        <tr><th scope="row">Registration date</th><td>Its own table, a DAX copy of Date</td><td>Cohort analysis filters by registration month and activity month together, and Microsoft prefers active relationships wherever they're possible.</td></tr>
+        <tr><th scope="row">Cardinality</th><td>One-to-many throughout</td><td>Onboarding Cases and KPI Targets are facts that happen to be unique today. One-to-one would filter both ways and created an ambiguous path.</td></tr>
+        <tr><th scope="row">Cross-filter direction</th><td>Single</td><td>Filters flow from dimensions to facts. Both directions risks ambiguity and slower queries.</td></tr>
+        <tr><th scope="row">Monthly facts</th><td>First day of the month, one-to-many from Date</td><td>Microsoft's pattern for facts at a higher grain than the date table.</td></tr>
+        <tr><th scope="row">Channel</th><td>Related to Marketing Spend and to Client</td><td>One Channel slicer filters both spend and registrations, for cost per acquisition, with no extra DAX.</td></tr>
+        <tr><th scope="row">Client and Account</th><td>Not related to each other</td><td>Client already filters the account facts through the Client ID copied onto them. A second route, Client to Account to the facts, would make the paths ambiguous.</td></tr>
+        <tr><th scope="row">Diagram</th><td>The full map plus one layout per subject</td><td>Each subject reads as a star on its own.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the relationships in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/relationships.tmdl">relationships.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (5.8 MB)</a></p>
   <h2 id="report">3. Report <span class="status planned">Planned</span></h2>
   <p>Executive overview, onboarding funnel, payments, trading and revenue, retention and cohorts, and a client detail page reached by drillthrough, with a mobile layout and accessibility checks.</p>
   <h2 id="service">4. In the Power BI service <span class="status planned">Planned</span></h2>

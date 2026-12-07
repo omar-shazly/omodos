@@ -10,21 +10,21 @@
       "nodes": [
         {
           "location": {
-            "x": 2280.6659647598635,
-            "y": 397.53031531407794
+            "x": 2175.6910285027516,
+            "y": 515.86647393208978
           },
           "nodeIndex": "KPI Targets",
           "nodeLineageTag": "3b12dc79-1d76-4c06-b967-6ba7cb359709",
           "size": {
-            "height": 176,
+            "height": 212.3900754408595,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 4
         },
         {
           "location": {
-            "x": 2564.6659647598635,
-            "y": 409.53031531407794
+            "x": 1801.9875639025815,
+            "y": 510.82110706672358
           },
           "nodeIndex": "Marketing Spend",
           "nodeLineageTag": "58b757e5-cebb-4b38-a2e4-7e60d8543493",
@@ -32,123 +32,338 @@
             "height": 152,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 9
         },
         {
           "location": {
-            "x": 2848.6659647598635,
-            "y": 337.53031531407794
+            "x": 1464.6078232666539,
+            "y": 513.73905066800626
           },
           "nodeIndex": "Onboarding Cases",
-          "nodeLineageTag": "207a5245-dceb-44e5-b197-11cfe519a1f6",
+          "nodeLineageTag": "425ccc32-4c85-4b26-975a-48f3029db34c",
           "size": {
-            "height": 296,
+            "height": 370.36232807479985,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 3
         },
         {
           "location": {
-            "x": 888.34414337861665,
-            "y": 50.52717975319888
+            "x": 355.64282659417921,
+            "y": 521.34272758547263
           },
           "nodeIndex": "Daily Balances",
+          "nodeLineageTag": "908bbe64-1e95-42b3-a121-a808e81ac581",
           "size": {
-            "height": 200,
+            "height": 244.30096140626381,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 14
         },
         {
           "location": {
-            "x": 670.554041095992,
-            "y": 303.69440451733249
+            "x": 361.38631450647483,
+            "y": 0
           },
           "nodeIndex": "Account",
+          "nodeLineageTag": "1cd6b8db-e8b5-4ef3-85b9-822a2bdbd7ce",
           "size": {
-            "height": 296,
+            "height": 364,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 5
         },
         {
           "location": {
-            "x": 1812.6659647598638,
-            "y": 299.53031531407794
+            "x": 744.59767945788235,
+            "y": 0
           },
           "nodeIndex": "Client",
+          "nodeLineageTag": "f3b030ad-e7d2-44f1-be5d-02159b7ddc01",
           "size": {
-            "height": 272,
+            "height": 364,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 11
         },
         {
           "location": {
-            "x": 1244.665964759864,
-            "y": 697.06063062815588
+            "x": 0,
+            "y": 0
           },
           "nodeIndex": "Instrument",
+          "nodeLineageTag": "31cdba2b-ae40-4239-be14-0a6661e5d31f",
           "size": {
-            "height": 224,
+            "height": 242,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 6
         },
         {
           "location": {
-            "x": 957.63338208471612,
-            "y": 466.10317026217911
+            "x": 0,
+            "y": 521.55012304004117
           },
           "nodeIndex": "Trades",
+          "nodeLineageTag": "88862b6c-7dc4-4f2f-964b-146c0c593d71",
           "size": {
-            "height": 300,
+            "height": 470.87513685273166,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 10
         },
         {
           "location": {
-            "x": 467.57538395646634,
-            "y": -50
+            "x": 716.41101651310453,
+            "y": 521.18808816730984
           },
           "nodeIndex": "Transactions",
+          "nodeLineageTag": "6faa5b48-0f15-4dac-81ed-53340d0619fb",
           "size": {
-            "height": 300,
+            "height": 400,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 8
         },
         {
           "location": {
-            "x": 2665.0905808033972,
-            "y": 433.53031531407794
+            "x": 1464.9937852252474,
+            "y": 0
           },
           "nodeIndex": "Channel",
           "nodeLineageTag": "125d6e4f-c6fe-44d2-aaf9-8f879f273c75",
           "size": {
-            "height": 104,
+            "height": 145,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 1
         },
         {
           "location": {
-            "x": 2949.0905808033972,
-            "y": 335.53031531407794
+            "x": 1100.2300610215343,
+            "y": 518.688057632135
           },
           "nodeIndex": "Payment Attempts",
           "nodeLineageTag": "257849d4-d518-4c85-8736-364d3f574e7c",
           "size": {
-            "height": 300,
+            "height": 369.61579649555733,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 7
         },
         {
           "location": {
-            "x": 3233.0905808033972,
-            "y": 433.53031531407794
+            "x": 1116.2470601263342,
+            "y": 0
+          },
+          "nodeIndex": "Payment Provider",
+          "nodeLineageTag": "2b77cd35-55a6-482f-a47f-60202e490b84",
+          "size": {
+            "height": 145,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 350.12193036944473,
+            "y": 1156.6405437544852
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "4f47ae04-d210-4763-80c4-597e8251034b",
+          "size": {
+            "height": 320.24546667414438,
+            "width": 234
+          },
+          "zIndex": 12
+        },
+        {
+          "location": {
+            "x": 8.02507769618613,
+            "y": 1166.9208870323091
+          },
+          "nodeIndex": "Registration Date",
+          "nodeLineageTag": "98ee9b65-ab58-4374-b4b9-9aed0fb15486",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 13
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 42.573326340581332,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 1,
+      "scrollPosition": {
+        "x": 0,
+        "y": 39.378572554352786
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 265.23009566256923,
+            "y": 243.92563464788884
+          },
+          "nodeIndex": "Trades",
+          "nodeLineageTag": "88862b6c-7dc4-4f2f-964b-146c0c593d71",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 624.64605346709868,
+            "y": 230.89739159074045
+          },
+          "nodeIndex": "Daily Balances",
+          "nodeLineageTag": "908bbe64-1e95-42b3-a121-a808e81ac581",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 224
+        },
+        {
+          "location": {
+            "x": 859.98782302903578,
+            "y": 0
+          },
+          "nodeIndex": "Client",
+          "nodeLineageTag": "f3b030ad-e7d2-44f1-be5d-02159b7ddc01",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 439.6509861154035,
+            "y": 0
+          },
+          "nodeIndex": "Account",
+          "nodeLineageTag": "1cd6b8db-e8b5-4ef3-85b9-822a2bdbd7ce",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 57.49015891896704,
+            "y": 0
+          },
+          "nodeIndex": "Instrument",
+          "nodeLineageTag": "31cdba2b-ae40-4239-be14-0a6661e5d31f",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 224
+        },
+        {
+          "location": {
+            "x": 439.82037085094191,
+            "y": 543.1563503321305
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "4f47ae04-d210-4763-80c4-597e8251034b",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 296
+        }
+      ],
+      "name": "Trading",
+      "zoomValue": 90,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 2,
+      "scrollPosition": {
+        "x": 0,
+        "y": 18.776246206314454
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 196.85900553963114,
+            "y": 282.84380678800949
+          },
+          "nodeIndex": "Transactions",
+          "nodeLineageTag": "6faa5b48-0f15-4dac-81ed-53340d0619fb",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 590.46356383629507,
+            "y": 273.84029886682418
+          },
+          "nodeIndex": "Payment Attempts",
+          "nodeLineageTag": "257849d4-d518-4c85-8736-364d3f574e7c",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 0
+          },
+          "nodeIndex": "Client",
+          "nodeLineageTag": "f3b030ad-e7d2-44f1-be5d-02159b7ddc01",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 309.65884252419119,
+            "y": 0
+          },
+          "nodeIndex": "Account",
+          "nodeLineageTag": "1cd6b8db-e8b5-4ef3-85b9-822a2bdbd7ce",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 665.832148654619,
+            "y": 0
           },
           "nodeIndex": "Payment Provider",
           "nodeLineageTag": "2b77cd35-55a6-482f-a47f-60202e490b84",
@@ -156,11 +371,139 @@
             "height": 104,
             "width": 234
           },
-          "zIndex": 0
+          "zIndex": 0,
+          "expandedHeight": 104
+        },
+        {
+          "location": {
+            "x": 411.17238322966568,
+            "y": 522.55402398409217
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "4f47ae04-d210-4763-80c4-597e8251034b",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 296
         }
       ],
-      "name": "All tables",
-      "zoomValue": 50.346892102823283,
+      "name": "Payments",
+      "zoomValue": 90,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    },
+    {
+      "ordinal": 3,
+      "scrollPosition": {
+        "x": 0,
+        "y": 18.986541863693787
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 152.65128906371297,
+            "y": 259.45789772775913
+          },
+          "nodeIndex": "Onboarding Cases",
+          "nodeLineageTag": "425ccc32-4c85-4b26-975a-48f3029db34c",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 479.88936619539271,
+            "y": 255.26558775082179
+          },
+          "nodeIndex": "Marketing Spend",
+          "nodeLineageTag": "58b757e5-cebb-4b38-a2e4-7e60d8543493",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 152
+        },
+        {
+          "location": {
+            "x": 852.58756550779844,
+            "y": 257.30898083228266
+          },
+          "nodeIndex": "KPI Targets",
+          "nodeLineageTag": "3b12dc79-1d76-4c06-b967-6ba7cb359709",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 176
+        },
+        {
+          "location": {
+            "x": 311.06985863585794,
+            "y": 0
+          },
+          "nodeIndex": "Client",
+          "nodeLineageTag": "f3b030ad-e7d2-44f1-be5d-02159b7ddc01",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 300
+        },
+        {
+          "location": {
+            "x": 527.65167573221,
+            "y": 517.90506206077725
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "4f47ae04-d210-4763-80c4-597e8251034b",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 296
+        },
+        {
+          "location": {
+            "x": 693.17151841314353,
+            "y": 0
+          },
+          "nodeIndex": "Channel",
+          "nodeLineageTag": "125d6e4f-c6fe-44d2-aaf9-8f879f273c75",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 104
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 522.7643196414715
+          },
+          "nodeIndex": "Registration Date",
+          "nodeLineageTag": "98ee9b65-ab58-4374-b4b9-9aed0fb15486",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0,
+          "expandedHeight": 176
+        }
+      ],
+      "name": "Acquisition",
+      "zoomValue": 90,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

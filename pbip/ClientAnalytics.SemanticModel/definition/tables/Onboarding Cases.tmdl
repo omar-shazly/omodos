@@ -80,12 +80,29 @@ table 'Onboarding Cases'
 
 	column 'Client ID'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 23a4b5c8-0e51-4b85-864e-c3f1f0774137
-		summarizeBy: count
+		summarizeBy: none
 		sourceColumn: Client ID
 
+		changedProperty = IsHidden
+
 		annotation SummarizationSetBy = Automatic
+
+	column 'Opened Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: e14257cf-c80b-47f2-b93e-2259d0655113
+		summarizeBy: none
+		sourceColumn: Opened Date
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	partition 'Onboarding Cases' = m
 		mode: import
@@ -99,9 +116,11 @@ table 'Onboarding Cases'
 				    #"Expanded Client" = Table.ExpandTableColumn(#"Merged Client", "Client", {"Client ID"}, {"Client ID"}),
 				    #"Unknown client" = Table.ReplaceValue(#"Expanded Client", null, -1, Replacer.ReplaceValue, {"Client ID"}),
 				    #"Removed client number" = Table.RemoveColumns(#"Unknown client", {"Client Number"}),
-				    #"Set types" = Table.TransformColumnTypes(#"Removed client number", {{"Client ID", Int64.Type}})
+				    #"Set types" = Table.TransformColumnTypes(#"Removed client number", {{"Client ID", Int64.Type}}),
+				    #"Inserted Date" = Table.AddColumn(#"Set types", "Date", each DateTime.Date([Opened At]), type date),
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Date",{{"Date", "Opened Date"}})
 				in
-				    #"Set types"
+				    #"Renamed Columns"
 
 	annotation PBI_NavigationStepName = Navigation
 
