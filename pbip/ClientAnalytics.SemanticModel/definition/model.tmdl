@@ -19,7 +19,7 @@ annotation __PBI_TimeIntelligenceEnabled = 0
 
 annotation PBI_ProTooling = ["DevMode"]
 
-annotation PBI_QueryOrder = ["ServerName","DatabaseName","Daily Balances","platform account_managers","Account","Client","platform countries","platform desks","Instrument","Trades","Transactions","country_spellings","DataFolder","payments tidewell","Sample File","Parameter1","Transform Sample File","Transform File","Tidewell Monthly Totals (check)","Marketing Spend","KPI Targets","onboarding vendor export","payments pelorus","payments corvex","Payment Attempts","Channel","Payment Provider","Onboarding Cases"]
+annotation PBI_QueryOrder = ["ServerName","DatabaseName","Daily Balances","platform account_managers","Account","Client","platform countries","platform desks","Instrument","Trades","Transactions","country_spellings","DataFolder","payments tidewell","Sample File","Parameter1","Transform Sample File","Transform File","Tidewell Monthly Totals (check)","Marketing Spend","KPI Targets","onboarding vendor export","payments pelorus","payments corvex","Payment Attempts","Channel","Payment Provider","Onboarding Cases","Key Measures"]
 
 ref table 'Daily Balances'
 ref table Account
@@ -35,6 +35,7 @@ ref table 'Payment Provider'
 ref table 'Onboarding Cases'
 ref table Date
 ref table 'Registration Date'
+ref table 'Key Measures'
 
 ref cultureInfo en-US
 

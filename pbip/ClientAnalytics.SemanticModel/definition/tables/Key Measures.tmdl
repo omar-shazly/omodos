@@ -1,0 +1,103 @@
+table 'Key Measures'
+	lineageTag: 9d713498-04b8-4907-9823-95a2bac45e4c
+
+	measure 'Trades Opened' = COUNTROWS ( Trades )
+		formatString: #,0
+		displayFolder: Trading
+		lineageTag: 5614829f-fe48-4c91-96b3-46b68c291be6
+
+	measure 'Trading Volume (USD)' = SUM ( Trades[Notional USD] )
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: Trading
+		lineageTag: b820a03f-d804-43ce-8659-152f522f4115
+
+	measure Registrations = COUNT ( Client[Registered At] )
+		formatString: #,0
+		displayFolder: Acquisition
+		lineageTag: f8e1d04d-378c-4065-b9a0-40ffb4c84d07
+
+	measure Attempts = COUNTROWS ( 'Payment Attempts' )
+		formatString: #,0
+		displayFolder: Payments
+		lineageTag: 72430afe-8f27-4ec4-b4c3-bb1e4bd45657
+
+	measure 'Approved Attempts' =
+			
+			CALCULATE (
+			    [Attempts],
+			    'Payment Attempts'[Result] = "Approved"
+			)
+		formatString: #,0
+		displayFolder: Payments
+		lineageTag: 1510b981-e9e8-45ea-8cd8-892c48bd45cb
+
+	measure 'Approval Rate' = DIVIDE ( [Approved Attempts], [Attempts] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Payments
+		lineageTag: d007b453-9cfe-4e9a-9cd1-f4afb04acefe
+
+	measure 'Attempt Share' =
+			
+			DIVIDE (
+			    [Attempts],
+			    CALCULATE ( [Attempts], REMOVEFILTERS ( 'Payment Provider' ) )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Payments
+		lineageTag: ef312159-1bc0-4f5b-880e-011927e1feee
+
+	measure 'Active Traders' =
+			
+			CALCULATE (
+			    DISTINCTCOUNT ( Trades[Client ID] ),
+			    Trades[Client ID] <> -1
+			)
+		formatString: #,0
+		displayFolder: Trading
+		lineageTag: 4d4ad451-7757-4f76-a204-7e77359bc213
+
+	measure 'Trades Closed' =
+			
+			CALCULATE (
+			    COUNTROWS ( Trades ),
+			    USERELATIONSHIP ( Trades[Close Date], 'Date'[Date] ),
+			    NOT ISBLANK ( Trades[Close Date] )
+			)
+		formatString: #,0
+		displayFolder: Trading
+		lineageTag: 743d17cc-1708-4614-a369-f105e4cc436c
+
+	measure 'Marketing Spend' =
+			
+			IF (
+			    NOT ISFILTERED ( 'Date'[Date] )
+			        && NOT ISFILTERED ( 'Date'[Weekday] )
+			        && NOT ISFILTERED ( 'Date'[Weekday Number] ),
+			    SUM ( 'Marketing Spend'[Spend] )
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Marketing
+		lineageTag: c41459cd-4266-4fb7-8025-826fea6fda6e
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 9f0a3e07-eda9-4159-a18b-3852c2a7e5a8
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key Measures' = m
+		mode: import
+		source =
+				let
+				    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t]),
+				    #"Changed Type" = Table.TransformColumnTypes(Source,{{"Column1", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -15,30 +15,39 @@ table 'KPI Targets'
 
 		annotation UnderlyingDateTimeDataType = Date
 
-	column Registrations
+	column 'Target Registrations'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: fa5aadf4-024f-49c8-953d-00120728b0b6
 		summarizeBy: sum
-		sourceColumn: Registrations
+		sourceColumn: Target Registrations
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'First-Time Depositors'
+	column 'Target First-Time Depositors'
 		dataType: int64
+		isHidden
 		formatString: 0
 		lineageTag: 03935998-dd2c-4138-83bd-c0c345b320ea
 		summarizeBy: sum
-		sourceColumn: First-Time Depositors
+		sourceColumn: Target First-Time Depositors
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
-	column 'Net Deposits'
+	column 'Target Net Deposits'
 		dataType: decimal
+		isHidden
 		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		lineageTag: 6e36c3eb-bd85-4f26-a3e6-8797d2d41340
 		summarizeBy: sum
-		sourceColumn: Net Deposits
+		sourceColumn: Target Net Deposits
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -53,9 +62,10 @@ table 'KPI Targets'
 				    #"Promoted Headers" = Table.PromoteHeaders(#"Transposed Table", [PromoteAllScalars=true]),
 				    #"Renamed Columns" = Table.RenameColumns(#"Promoted Headers",{{"KPI", "Month"}, {"First-time depositors", "First-Time Depositors"}, {"Net deposits (EUR)", "Net Deposits"}}),
 				    #"Changed Type with Locale" = Table.TransformColumnTypes(#"Renamed Columns", {{"Month", type date}}, "en-GB"),
-				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"Registrations", Int64.Type}, {"First-Time Depositors", Int64.Type}, {"Net Deposits", Currency.Type}})
+				    #"Changed Type" = Table.TransformColumnTypes(#"Changed Type with Locale",{{"Registrations", Int64.Type}, {"First-Time Depositors", Int64.Type}, {"Net Deposits", Currency.Type}}),
+				    #"Renamed Columns1" = Table.RenameColumns(#"Changed Type",{{"Registrations", "Target Registrations"}, {"First-Time Depositors", "Target First-Time Depositors"}, {"Net Deposits", "Target Net Deposits"}})
 				in
-				    #"Changed Type"
+				    #"Renamed Columns1"
 
 	annotation PBI_NavigationStepName = Navigation
 

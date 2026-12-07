@@ -104,6 +104,23 @@ table Client
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column 'First Deposit Date' =
+			
+			CALCULATE (
+			    MIN ( Transactions[Transaction Date] ),
+			    Transactions[Transaction Type] = "Deposit",
+			    Transactions[Status] = "Completed"
+			)
+		formatString: Long Date
+		lineageTag: 9f5ce623-b479-49f5-96ee-80d3b406fb1c
+		summarizeBy: none
+
+		changedProperty = DataType
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
 	partition Client = m
 		mode: import
 		source =

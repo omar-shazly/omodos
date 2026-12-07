@@ -60,12 +60,15 @@ table 'Payment Attempts'
 
 	column Amount
 		dataType: decimal
+		isHidden
 		formatString: #,0.00
 		lineageTag: fe040c96-cf8f-4796-8f3f-9cb157602e17
 		summarizeBy: sum
 		sourceColumn: Amount
 
 		changedProperty = DataType
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -79,12 +82,15 @@ table 'Payment Attempts'
 
 	column Fee
 		dataType: decimal
+		isHidden
 		formatString: #,0.00
 		lineageTag: ee998548-36f7-46b0-b6a5-16b59197e8cb
 		summarizeBy: sum
 		sourceColumn: Fee
 
 		changedProperty = DataType
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

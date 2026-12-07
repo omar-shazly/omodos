@@ -32,12 +32,15 @@ table Transactions
 
 	column Amount
 		dataType: double
+		isHidden
 		formatString: #,0.00
 		lineageTag: 11e53c9f-d672-4b3e-91b8-c7a69d6888e2
 		summarizeBy: sum
 		sourceColumn: Amount
 
 		changedProperty = DataType
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

@@ -28,10 +28,13 @@ table 'Marketing Spend'
 
 	column Spend
 		dataType: decimal
+		isHidden
 		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		lineageTag: 4fd3b125-f4a2-4495-a2e8-ac9c8bdd6d67
 		summarizeBy: sum
 		sourceColumn: Spend
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

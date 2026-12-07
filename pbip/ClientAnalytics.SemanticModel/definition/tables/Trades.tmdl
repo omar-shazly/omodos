@@ -44,9 +44,12 @@ table Trades
 
 	column 'Volume Lots'
 		dataType: double
+		isHidden
 		lineageTag: eac40913-02ea-4445-aebd-52c07b4cb7d6
 		summarizeBy: sum
 		sourceColumn: Volume Lots
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -54,10 +57,13 @@ table Trades
 
 	column 'Notional USD'
 		dataType: double
+		isHidden
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 49c80e99-25cb-4e81-8b03-f22640a414f2
 		summarizeBy: sum
 		sourceColumn: Notional USD
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -83,6 +89,7 @@ table Trades
 
 	column 'Client Profit'
 		dataType: double
+		isHidden
 		formatString: #,0.00
 		lineageTag: 2d9e23b1-b45b-462f-80fc-99dcf63c7170
 		summarizeBy: sum
@@ -90,10 +97,13 @@ table Trades
 
 		changedProperty = DataType
 
+		changedProperty = IsHidden
+
 		annotation SummarizationSetBy = Automatic
 
 	column Commission
 		dataType: double
+		isHidden
 		formatString: #,0.00
 		lineageTag: 1d0876a7-8eae-4501-9f62-19a8e6800eb5
 		summarizeBy: sum
@@ -101,10 +111,13 @@ table Trades
 
 		changedProperty = DataType
 
+		changedProperty = IsHidden
+
 		annotation SummarizationSetBy = Automatic
 
 	column Swap
 		dataType: double
+		isHidden
 		formatString: #,0.00
 		lineageTag: ce05779e-cc89-4953-a9b6-02802d8a3b37
 		summarizeBy: sum
@@ -112,16 +125,21 @@ table Trades
 
 		changedProperty = DataType
 
+		changedProperty = IsHidden
+
 		annotation SummarizationSetBy = Automatic
 
 	column 'Spread Cost'
 		dataType: double
+		isHidden
 		formatString: #,0.00
 		lineageTag: 4d691428-7bbe-4b40-85a6-cc6b73b11051
 		summarizeBy: sum
 		sourceColumn: Spread Cost
 
 		changedProperty = DataType
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 

@@ -19,7 +19,7 @@
   <div class="fictional"><strong>Fictional case.</strong> The company, its people, systems and data are invented for this portfolio. Any resemblance to a real firm is coincidental. All data is synthetic.</div>
   <h1>Client Analytics</h1>
   <p class="lede">One semantic model and a multi-page report that follow Omodos's clients from registration to deposits, trading and retention, then publish them to the Power BI service with each account manager limited to their own clients.</p>
-  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. Semantic model in progress: the relationships, the date table, role-playing dates and the table and column properties are built; the DAX measures come next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
+  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. Semantic model in progress: the relationships, the date table, role-playing dates, the table and column properties and the first DAX measures are built; euro amounts, time intelligence, semi-additive balances, the calculation group and performance tuning come next. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
 
   <h2 id="prepare">1. Data preparation <span class="status done">Done</span></h2>
   <p>Connecting Power BI to the PostgreSQL trading database, the payment-provider CSV folder, the Excel workbook and the JSON feed; profiling and cleaning the planted defects; and shaping the result into fact and dimension tables in Power Query.</p>
@@ -422,7 +422,7 @@ in
   </div>
   <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (5.8 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data">synthetic data and load script</a></p>
   <h2 id="model">2. Semantic model and DAX <span class="status progress">In progress</span></h2>
-  <p>A star schema with one date table and role-playing dates, measures for deposits, conversion, revenue, active traders and retention, semi-additive client balances, time intelligence through a calculation group, and performance tuning. The relationships, the date tables and the table and column properties are in; the DAX measures come next.</p>
+  <p>A star schema with one date table and role-playing dates, measures for deposits, conversion, revenue, active traders and retention, semi-additive client balances, time intelligence through a calculation group, and performance tuning. The relationships, the date tables, the table and column properties and the first measures are in; euro amounts, time intelligence and the rest come next.</p>
 
   <h3 id="dates">A common date table and role-playing dates</h3>
   <p>Every fact carries a date, and a report needs them all on one calendar, so that deposits, trades and marketing spend for the same month sit side by side. Power BI's auto date/time would build a hidden calendar for each date column instead, and those can't filter several tables at once, so it's switched off and the model has one Date table of its own. The sources hold no date table, so Date is a DAX <strong>calculated table</strong>: a table defined by a formula and computed at each refresh, the way Microsoft suggests when a date table has to be generated. Its range comes from the data, from 1 January of the first registration year to 31 December of the last balance year, so it grows at refresh and always covers whole years: 730 days for 2025 and 2026.</p>
@@ -519,6 +519,98 @@ SELECTCOLUMNS (
     </table>
   </div>
   <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the relationships in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/relationships.tmdl">relationships.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (5.8 MB)</a></p>
+  <h3 id="measures">Measures and CALCULATE</h3>
+  <p>A <strong>measure</strong> is a DAX formula that Power BI evaluates whenever a visual asks for a number, for exactly the slice that cell shows: one year, one provider, one channel. That slice is the cell's <strong>filter context</strong>. Nothing is stored, and the measure recalculates on every click. The first eleven measures count and add. The euro amounts (deposits, net deposits, revenue, balances) come in the next part, once daily exchange rates convert each account's currency to euros.</p>
+  <p>All measures live in one table, Key Measures, which holds no data of its own (a single hidden column) and sits at the top of the Data pane. Display folders group the measures by subject.</p>
+  <figure class="narrow">
+    <img src="../assets/img/client-analytics/key-measures-folders.png" width="320" height="514" alt="The Data pane in Power BI Desktop with the Key Measures table expanded into four display folders: Acquisition with Registrations; Marketing with Marketing Spend; Payments with Approval Rate, Approved Attempts, Attempt Share and Attempts; Trading with Active Traders, Trades Closed, Trades Opened and Trading Volume (USD)." loading="lazy">
+    <figcaption>Key Measures in the Data pane, by display folder.</figcaption>
+  </figure>
+  <p>Four measures are single aggregations, one function over one table or column:</p>
+<pre><code>Trades Opened = COUNTROWS ( Trades )
+
+Trading Volume (USD) = SUM ( Trades[Notional USD] )
+
+Registrations = COUNT ( Client[Registered At] )
+
+Attempts = COUNTROWS ( 'Payment Attempts' )</code></pre>
+  <p>COUNTROWS counts the rows of a table; COUNT counts the non-blank values in one column. The Unknown client row has no registration time, so Registrations leaves it out without a filter. Notional is the one trade amount held in a single currency, US dollars, so it can be summed as it is.</p>
+  <p>The rest use <strong>CALCULATE</strong>, which evaluates an expression under changed filters. Each filter argument adds a filter, or replaces one already on the same column; functions such as REMOVEFILTERS and USERELATIONSHIP remove filters or switch on an inactive relationship for that one calculation.</p>
+<pre><code>Approved Attempts =
+CALCULATE (
+    [Attempts],
+    'Payment Attempts'[Result] = "Approved"
+)
+
+Approval Rate = DIVIDE ( [Approved Attempts], [Attempts] )
+
+Attempt Share =
+DIVIDE (
+    [Attempts],
+    CALCULATE ( [Attempts], REMOVEFILTERS ( 'Payment Provider' ) )
+)
+
+Active Traders =
+CALCULATE (
+    DISTINCTCOUNT ( Trades[Client ID] ),
+    Trades[Client ID] &lt;&gt; -1
+)
+
+Trades Closed =
+CALCULATE (
+    COUNTROWS ( Trades ),
+    USERELATIONSHIP ( Trades[Close Date], 'Date'[Date] ),
+    NOT ISBLANK ( Trades[Close Date] )
+)</code></pre>
+  <ul>
+    <li><strong>Approved Attempts</strong> replaces any filter on Result with "Approved". Put Result in the same table and the Declined rows would show the approved count; wrapping the condition in KEEPFILTERS would keep both filters instead. The reports never show Result beside these measures.</li>
+    <li><strong>Attempt Share</strong> removes only the provider filter from its denominator, so a date or payment-method filter still applies to both halves: each provider's share of the attempts in that slice.</li>
+    <li><strong>Active Traders</strong> counts a client once, however many trades they open. The two years show 353 and 566, but the total is 741, not 919: 178 clients traded in both years, and a total is calculated again for all dates, not added up from the rows.</li>
+    <li><strong>Trades Closed</strong> counts by close date through the inactive relationship. The 37 positions still open have no close date. Where a visual filters a year, they fall out on their own, but the total cell has no date filter, so the last line removes them. The same blank dates give Date a blank row, which appears in any visual that shows a measure Date doesn't filter, such as Registrations, which follows Registration Date.</li>
+  </ul>
+  <p>Marketing Spend is stored per channel and month, on the month's first day. Shown by day, a whole month's spend would land on the 1st; shown by weekday, on whichever weekday the 1st falls. Following Microsoft's guidance for facts at a higher grain than the date table, the measure returns blank as soon as a visual filters Date below month level. Weekday Number is tested too, because Weekday sorts by it.</p>
+<pre><code>Marketing Spend =
+IF (
+    NOT ISFILTERED ( 'Date'[Date] )
+        &amp;&amp; NOT ISFILTERED ( 'Date'[Weekday] )
+        &amp;&amp; NOT ISFILTERED ( 'Date'[Weekday Number] ),
+    SUM ( 'Marketing Spend'[Spend] )
+)</code></pre>
+
+  <h3 id="calculated-column">A calculated column: First Deposit Date</h3>
+  <p>Microsoft prefers Power Query for new columns, since they load more compactly, and keeps DAX <strong>calculated columns</strong> for values that depend on summarized model data. A client's first completed deposit is one: it summarizes the client's rows in Transactions.</p>
+<pre><code>First Deposit Date =
+CALCULATE (
+    MIN ( Transactions[Transaction Date] ),
+    Transactions[Transaction Type] = "Deposit",
+    Transactions[Status] = "Completed"
+)</code></pre>
+  <p>A calculated column is computed once for each row of Client at refresh, and stored. The row on its own doesn't filter other tables: without CALCULATE, MIN returns the earliest transaction in the whole table, the same date for every client. CALCULATE turns the current row into a filter, called <strong>context transition</strong>, and that filter flows over the relationship to Transactions. 785 clients have a date: 784 clients plus the Unknown client, whose unlinked account made deposits. The column feeds the first-time depositor and conversion measures next.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/measure-checks.png"><img src="../assets/img/client-analytics/measure-checks.png" width="1628" height="1222" alt="A report page in Power BI Desktop with four visuals. A matrix by year: 2025 has 24,003 trades opened, $575,844,725 trading volume, 1,513 attempts, 23,945 trades closed, 353 active traders and €100,320 marketing spend; 2026 has 45,329, $1,199,708,824, 2,662, 45,350, 566 and €104,160; the totals are 69,332, $1,775,553,549, 4,175, 69,295, 741 and €204,480. A table of registrations by registration year: 1,151 in 2025, 1,248 in 2026, 2,399 in total. A card: Count of First Deposit Date, 785. A table by provider: Corvex 909 attempts, 844 approved, 92.8% approval, 21.8% share; Pelorus Pay 1,639, 1,398, 85.3%, 39.3%; Tidewell Payments 1,627, 1,306, 80.3%, 39.0%; total 4,175, 3,548, 85.0%, 100.0%." loading="lazy"></a>
+    <figcaption>Each measure checked on a scratch page against figures computed separately from the source files. Select the picture to see it full size.</figcaption>
+  </figure>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">Choice</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Where measures live</th><td>One measure table, Key Measures, with display folders</td><td>Microsoft documents this pattern. Report authors find every measure in one place, and measures that combine facts, such as spend per registration, have an obvious home. The name "Measures" itself is reserved.</td></tr>
+        <tr><th scope="row">Measure names</th><td>Business names, unique across the model</td><td>A measure can't share a name with any column, so KPI Targets' value columns became Target Registrations, Target First-Time Depositors and Target Net Deposits, leaving the plain names to the measures people see.</td></tr>
+        <tr><th scope="row">Registrations</th><td><code>COUNT</code> of Registered At</td><td>Counts clients with a registration time, which leaves out the Unknown client row with no filter.</td></tr>
+        <tr><th scope="row">Unknown client</th><td>Left out of client counts, kept in amounts</td><td>The placeholder row stands for an account with no known client, not for one client; amounts keep it so totals reconcile.</td></tr>
+        <tr><th scope="row">Ratios</th><td><code>DIVIDE</code></td><td>Returns blank instead of an error when there's nothing to divide by.</td></tr>
+        <tr><th scope="row">Trades closed</th><td><code>USERELATIONSHIP</code> plus a not-blank filter</td><td>Open positions have no close date and would otherwise be counted in the total.</td></tr>
+        <tr><th scope="row">Monthly facts</th><td>Measures return blank below month level</td><td>Microsoft's pattern for facts at a higher grain than the date table; KPI Targets will follow it too.</td></tr>
+        <tr><th scope="row">First Deposit Date</th><td>DAX calculated column on Client</td><td>It depends on summarized data from another table, the case where a calculated column beats a Power Query column.</td></tr>
+        <tr><th scope="row">Summable fact columns</th><td>Hidden, all 16</td><td>Reports add up only through measures, so nobody sums amounts held in four currencies.</td></tr>
+        <tr><th scope="row">Euro amounts</th><td>In the next part</td><td>They need the daily exchange rates loaded first.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (5.8 MB)</a></p>
   <h2 id="report">3. Report <span class="status planned">Planned</span></h2>
   <p>Executive overview, onboarding funnel, payments, trading and revenue, retention and cohorts, and a client detail page reached by drillthrough, with a mobile layout and accessibility checks.</p>
   <h2 id="service">4. In the Power BI service <span class="status planned">Planned</span></h2>
