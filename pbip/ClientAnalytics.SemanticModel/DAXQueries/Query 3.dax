@@ -1,0 +1,6 @@
+EVALUATE
+FILTER (
+    COLUMNSTATISTICS (),
+    [Table Name] IN { "Trades", "Daily Balances", "Transactions" }
+)
+ORDER BY [Cardinality] DESC

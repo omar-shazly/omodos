@@ -36,8 +36,6 @@ table 'Daily Balances'
 		summarizeBy: sum
 		sourceColumn: Balance
 
-		changedProperty = DataType
-
 		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
@@ -49,8 +47,6 @@ table 'Daily Balances'
 		lineageTag: 39a20821-04d3-4845-9341-99a6e5c274e2
 		summarizeBy: sum
 		sourceColumn: Equity
-
-		changedProperty = DataType
 
 		changedProperty = IsHidden
 
@@ -113,8 +109,15 @@ table 'Daily Balances'
 		source =
 				let
 				  Source = #"platform account_balances_daily",
+				  // Day 9: one row per account per month, from the account's last available day in that month
+				  #"Added Month" = Table.AddColumn(Source, "Month", each Date.StartOfMonth([balance_date]), type date),
+				  #"Grouped to month" = Table.Group(#"Added Month", {"account_id", "Month"}, {{"Last Day", each Table.Max(_, "balance_date")}}),
+				  #"Expanded last day" = Table.ExpandRecordColumn(#"Grouped to month", "Last Day", {"balance_date", "balance", "equity", "open_positions"}),
+				  #"Removed Month" = Table.RemoveColumns(#"Expanded last day", {"Month"}),
+				  // grouping drops the column types, so set them again
+				  #"Set grouped types" = Table.TransformColumnTypes(#"Removed Month", {{"balance_date", type date}, {"open_positions", Int64.Type}}),
 				  // Client ID from Account, and (Day 8) the account's currency for the euro rate
-				  #"Merged Account" = Table.NestedJoin(Source, {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
+				  #"Merged Account" = Table.NestedJoin(#"Set grouped types", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
 				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID", "Base Currency"}, {"Client ID", "Base Currency"}),
 				  #"Renamed columns" = Table.RenameColumns(#"Expanded Account", {{"balance_date", "Balance Date"}, {"account_id", "Account ID"}, {"balance", "Balance"}, {"equity", "Equity"}, {"open_positions", "Open Positions"}}),
 				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Balance Date", "Account ID", "Client ID", "Balance", "Equity", "Open Positions", "Base Currency"}),

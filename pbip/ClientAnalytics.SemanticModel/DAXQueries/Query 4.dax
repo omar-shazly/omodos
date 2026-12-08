@@ -1,0 +1,7 @@
+EVALUATE
+SUMMARIZECOLUMNS (
+    'Date'[Month Start],
+    "Closing Equity", [Closing Equity (EUR)],
+    "Balance Rows", COUNTROWS ( 'Daily Balances' )
+)
+ORDER BY 'Date'[Month Start]

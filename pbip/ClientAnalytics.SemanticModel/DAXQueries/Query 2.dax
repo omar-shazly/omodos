@@ -1,0 +1,60 @@
+DEFINE
+	VAR __DS0Core = 
+		SUMMARIZECOLUMNS(
+			ROLLUPADDISSUBTOTAL(ROLLUPGROUP('Date'[Month Year], 'Date'[Month Start]), "IsGrandTotalRowTotal"),
+			'Time Intelligence'[Time Calculation],
+			'Time Intelligence'[Ordinal],
+			"Revenue__EUR_", 'Key Measures'[Revenue (EUR)],
+			"v_Revenue__EUR__FormatString", IGNORE('Key Measures'[_Revenue (EUR) FormatString])
+		)
+
+	VAR __DS0PrimaryWindowed = 
+		TOPN(
+			102,
+			SUMMARIZE(__DS0Core, 'Date'[Month Year], 'Date'[Month Start], [IsGrandTotalRowTotal]),
+			[IsGrandTotalRowTotal],
+			0,
+			'Date'[Month Start],
+			1,
+			'Date'[Month Year],
+			1
+		)
+
+	VAR __DS0SecondaryBase = 
+		SUMMARIZE(__DS0Core, 'Time Intelligence'[Time Calculation], 'Time Intelligence'[Ordinal])
+
+	VAR __DS0Secondary = 
+		TOPN(
+			102,
+			__DS0SecondaryBase,
+			'Time Intelligence'[Ordinal],
+			1,
+			'Time Intelligence'[Time Calculation],
+			1
+		)
+
+	VAR __DS0BodyLimited = 
+		NATURALLEFTOUTERJOIN(
+			__DS0PrimaryWindowed,
+			SUBSTITUTEWITHINDEX(
+				__DS0Core,
+				"ColumnIndex",
+				__DS0Secondary,
+				'Time Intelligence'[Ordinal],
+				ASC,
+				'Time Intelligence'[Time Calculation],
+				ASC
+			)
+		)
+
+EVALUATE
+	__DS0Secondary
+
+ORDER BY
+	'Time Intelligence'[Ordinal], 'Time Intelligence'[Time Calculation]
+
+EVALUATE
+	__DS0BodyLimited
+
+ORDER BY
+	[IsGrandTotalRowTotal] DESC, 'Date'[Month Start], 'Date'[Month Year], [ColumnIndex]

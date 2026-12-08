@@ -38,8 +38,6 @@ table Transactions
 		summarizeBy: sum
 		sourceColumn: Amount
 
-		changedProperty = DataType
-
 		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
@@ -84,15 +82,6 @@ table Transactions
 		lineageTag: 93a77abe-eb45-4e59-b45a-6fdf5a6f284c
 		summarizeBy: none
 		sourceColumn: Status
-
-		annotation SummarizationSetBy = Automatic
-
-	column 'Created At'
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: 1cd3ebf7-62bf-42d0-80db-3c824c2a43e9
-		summarizeBy: none
-		sourceColumn: Created At
 
 		annotation SummarizationSetBy = Automatic
 
@@ -157,9 +146,10 @@ table Transactions
 				  // rates are units of currency per euro, so divide
 				  #"Added Amount EUR" = Table.AddColumn(#"Expanded EUR rate", "Amount EUR", each [Amount] / [EUR Rate], type number),
 				  #"Removed EUR Rate" = Table.RemoveColumns(#"Added Amount EUR", {"EUR Rate"}),
-				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed EUR Rate", {{"Amount EUR", Currency.Type}})
+				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed EUR Rate", {{"Amount EUR", Currency.Type}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Set EUR types",{"Created At"})
 				in
-				  #"Set EUR types"
+				  #"Removed Columns"
 
 	annotation PBI_ResultType = Table
 

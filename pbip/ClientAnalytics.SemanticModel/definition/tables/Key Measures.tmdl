@@ -133,43 +133,28 @@ table 'Key Measures'
 
 	measure 'Net Deposits YTD (EUR)' =
 			
-			CALCULATE (
-			    [Net Deposits (EUR)],
-			    CALCULATETABLE ( DATESYTD ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
-			)
+			CALCULATE ( [Net Deposits (EUR)], 'Time Intelligence'[Time Calculation] = "YTD" )
 		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		displayFolder: Payments
 		lineageTag: 305a6f05-4c04-428d-a552-f1149d4a4d34
 
 	measure 'Net Deposits PY (EUR)' =
 			
-			CALCULATE (
-			    [Net Deposits (EUR)],
-			    CALCULATETABLE ( SAMEPERIODLASTYEAR ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
-			)
+			CALCULATE ( [Net Deposits (EUR)], 'Time Intelligence'[Time Calculation] = "PY" )
 		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		displayFolder: Payments
 		lineageTag: b2d140cf-2caf-49f1-8015-82b37a9849f8
 
 	measure 'Net Deposits YoY %' =
 			
-			DIVIDE ( [Net Deposits (EUR)] - [Net Deposits PY (EUR)], [Net Deposits PY (EUR)] )
+			CALCULATE ( [Net Deposits (EUR)], 'Time Intelligence'[Time Calculation] = "YoY %" )
 		formatString: 0.0%;-0.0%;0.0%
 		displayFolder: Payments
 		lineageTag: 3795d93c-14a7-4fe9-97bf-0623eddf10eb
 
 	measure 'Net Deposits Rolling 3M (EUR)' =
 			
-			VAR LastDayWithData =
-			    CALCULATE ( MAX ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
-			RETURN
-			    IF (
-			        NOT ISBLANK ( LastDayWithData ),
-			        CALCULATE (
-			            [Net Deposits (EUR)],
-			            DATESINPERIOD ( 'Date'[Date], LastDayWithData, -3, MONTH )
-			        )
-			    )
+			CALCULATE ( [Net Deposits (EUR)], 'Time Intelligence'[Time Calculation] = "Rolling 3M" )
 		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
 		displayFolder: Payments
 		lineageTag: 4c01fec5-2fd4-4c2c-9447-42d0e7eb2b39

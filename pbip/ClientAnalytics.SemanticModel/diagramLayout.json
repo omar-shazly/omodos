@@ -4,8 +4,8 @@
     {
       "ordinal": 0,
       "scrollPosition": {
-        "x": 0,
-        "y": 0
+        "x": 592.98561688666769,
+        "y": 47.303695933979192
       },
       "nodes": [
         {
@@ -198,10 +198,23 @@
           "nodeIndex": "Key Measures",
           "nodeLineageTag": "9d713498-04b8-4907-9823-95a2bac45e4c",
           "size": {
-            "height": 730.27339876225767,
+            "height": 792.78185410358731,
             "width": 234
           },
           "zIndex": 15
+        },
+        {
+          "location": {
+            "x": 1909.7701243456665,
+            "y": 821.98336724362662
+          },
+          "nodeIndex": "Time Intelligence",
+          "nodeLineageTag": "ed2c3fbe-19d8-43ff-95b9-e5263193431d",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

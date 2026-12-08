@@ -69,24 +69,6 @@ table Trades
 
 		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
 
-	column 'Open Time'
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: 90106386-53fe-453a-be2f-ac469f2dd177
-		summarizeBy: none
-		sourceColumn: Open Time
-
-		annotation SummarizationSetBy = Automatic
-
-	column 'Close Time'
-		dataType: dateTime
-		formatString: General Date
-		lineageTag: d92cae8f-25b7-4911-a51f-b6e760bb79da
-		summarizeBy: none
-		sourceColumn: Close Time
-
-		annotation SummarizationSetBy = Automatic
-
 	column 'Client Profit'
 		dataType: decimal
 		isHidden
@@ -94,8 +76,6 @@ table Trades
 		lineageTag: 2d9e23b1-b45b-462f-80fc-99dcf63c7170
 		summarizeBy: sum
 		sourceColumn: Client Profit
-
-		changedProperty = DataType
 
 		changedProperty = IsHidden
 
@@ -109,8 +89,6 @@ table Trades
 		summarizeBy: sum
 		sourceColumn: Commission
 
-		changedProperty = DataType
-
 		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
@@ -123,8 +101,6 @@ table Trades
 		summarizeBy: sum
 		sourceColumn: Swap
 
-		changedProperty = DataType
-
 		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
@@ -136,8 +112,6 @@ table Trades
 		lineageTag: 4d691428-7bbe-4b40-85a6-cc6b73b11051
 		summarizeBy: sum
 		sourceColumn: Spread Cost
-
-		changedProperty = DataType
 
 		changedProperty = IsHidden
 
@@ -266,9 +240,10 @@ table Trades
 				  #"Added Swap EUR" = Table.AddColumn(#"Added Commission EUR", "Swap EUR", each [Swap] / [Close Rate], type number),
 				  #"Added Client Profit EUR" = Table.AddColumn(#"Added Swap EUR", "Client Profit EUR", each [Client Profit] / [Close Rate], type number),
 				  #"Removed helper columns" = Table.RemoveColumns(#"Added Client Profit EUR", {"Base Currency", "Open Rate", "Close Rate"}),
-				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed helper columns", {{"Spread Cost EUR", Currency.Type}, {"Commission EUR", Currency.Type}, {"Swap EUR", Currency.Type}, {"Client Profit EUR", Currency.Type}})
+				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed helper columns", {{"Spread Cost EUR", Currency.Type}, {"Commission EUR", Currency.Type}, {"Swap EUR", Currency.Type}, {"Client Profit EUR", Currency.Type}}),
+				    #"Removed Columns" = Table.RemoveColumns(#"Set EUR types",{"Open Time", "Close Time"})
 				in
-				  #"Set EUR types"
+				  #"Removed Columns"
 
 	annotation PBI_ResultType = Table
 

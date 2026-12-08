@@ -1,0 +1,64 @@
+table 'Time Intelligence'
+	lineageTag: ed2c3fbe-19d8-43ff-95b9-e5263193431d
+
+	calculationGroup
+
+		calculationItem Current = SELECTEDMEASURE()
+
+		calculationItem YTD =
+				
+				CALCULATE (
+				    SELECTEDMEASURE (),
+				    CALCULATETABLE ( DATESYTD ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
+				)
+
+		calculationItem PY =
+				
+				CALCULATE (
+				    SELECTEDMEASURE (),
+				    CALCULATETABLE ( SAMEPERIODLASTYEAR ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
+				)
+
+		calculationItem 'YoY %' =
+				
+				VAR PriorYear =
+				    CALCULATE ( SELECTEDMEASURE (), 'Time Intelligence'[Time Calculation] = "PY" )
+				RETURN
+				    DIVIDE ( SELECTEDMEASURE () - PriorYear, PriorYear )
+
+			formatStringDefinition = "0.0%;-0.0%;0.0%"
+
+		calculationItem 'Rolling 3M' =
+				
+				VAR LastDayWithData =
+				    CALCULATE ( MAX ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
+				RETURN
+				    IF (
+				        NOT ISBLANK ( LastDayWithData ),
+				        CALCULATE (
+				            SELECTEDMEASURE (),
+				            DATESINPERIOD ( 'Date'[Date], LastDayWithData, -3, MONTH )
+				        )
+				    )
+
+	column 'Time Calculation'
+		dataType: string
+		lineageTag: f6a5b416-b1f0-47f7-ad94-083a456ed55a
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 690a35a6-bff8-46e2-a911-da372c15bf1d
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Time Intelligence' = calculationGroup
+		mode: import
+
