@@ -79,6 +79,162 @@ table 'Key Measures'
 		displayFolder: Marketing
 		lineageTag: c41459cd-4266-4fb7-8025-826fea6fda6e
 
+	measure 'Deposits (EUR)' =
+			
+			CALCULATE (
+			    SUM ( Transactions[Amount EUR] ),
+			    Transactions[Transaction Type] = "Deposit",
+			    Transactions[Status] = "Completed"
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 1907d36e-9e29-4e6a-9bff-5a60fa7086a8
+
+	measure 'Withdrawals (EUR)' =
+			
+			CALCULATE (
+			    SUM ( Transactions[Amount EUR] ),
+			    Transactions[Transaction Type] = "Withdrawal",
+			    Transactions[Status] = "Completed"
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 749289b1-5a5f-401b-b136-cfd0f537acc9
+
+	measure 'Net Deposits (EUR)' = [Deposits (EUR)] - [Withdrawals (EUR)]
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 48ee9d8d-3894-4ec5-8ec3-49d83e3ebd1e
+
+	measure 'Spread Revenue (EUR)' = SUM ( Trades[Spread Cost EUR] )
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Revenue
+		lineageTag: 440ee7ab-f064-4be6-aed1-8e9e2d7d0fb4
+
+	measure 'Commission Revenue (EUR)' = SUM ( Trades[Commission EUR] )
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Revenue
+		lineageTag: 3ba3a94f-526e-4edc-9788-96ced90ee5e6
+
+	measure 'Swap Revenue (EUR)' =
+			
+			CALCULATE (
+			    SUM ( Trades[Swap EUR] ),
+			    USERELATIONSHIP ( Trades[Close Date], 'Date'[Date] )
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Revenue
+		lineageTag: 9ed0b8a9-f99e-4034-bea7-735cc9c8db40
+
+	measure 'Revenue (EUR)' = [Spread Revenue (EUR)] + [Commission Revenue (EUR)] + [Swap Revenue (EUR)]
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Revenue
+		lineageTag: 051bbe57-257e-493c-a991-4f460569272f
+
+	measure 'Net Deposits YTD (EUR)' =
+			
+			CALCULATE (
+			    [Net Deposits (EUR)],
+			    CALCULATETABLE ( DATESYTD ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 305a6f05-4c04-428d-a552-f1149d4a4d34
+
+	measure 'Net Deposits PY (EUR)' =
+			
+			CALCULATE (
+			    [Net Deposits (EUR)],
+			    CALCULATETABLE ( SAMEPERIODLASTYEAR ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: b2d140cf-2caf-49f1-8015-82b37a9849f8
+
+	measure 'Net Deposits YoY %' =
+			
+			DIVIDE ( [Net Deposits (EUR)] - [Net Deposits PY (EUR)], [Net Deposits PY (EUR)] )
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: Payments
+		lineageTag: 3795d93c-14a7-4fe9-97bf-0623eddf10eb
+
+	measure 'Net Deposits Rolling 3M (EUR)' =
+			
+			VAR LastDayWithData =
+			    CALCULATE ( MAX ( 'Date'[Date] ), 'Date'[Dates With Data] = TRUE () )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( LastDayWithData ),
+			        CALCULATE (
+			            [Net Deposits (EUR)],
+			            DATESINPERIOD ( 'Date'[Date], LastDayWithData, -3, MONTH )
+			        )
+			    )
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 4c01fec5-2fd4-4c2c-9447-42d0e7eb2b39
+
+	measure 'Closing Equity (EUR)' =
+			
+			CALCULATE (
+			    SUM ( 'Daily Balances'[Equity EUR] ),
+			    LASTNONBLANK ( 'Date'[Date], CALCULATE ( SUM ( 'Daily Balances'[Equity EUR] ) ) )
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Balances
+		lineageTag: 97ea7b41-9dff-4388-b462-dfe79693ac63
+
+	measure 'Average Deposit (EUR)' =
+			
+			CALCULATE (
+			    AVERAGE ( Transactions[Amount EUR] ),
+			    Transactions[Transaction Type] = "Deposit",
+			    Transactions[Status] = "Completed"
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: cdbd4713-40fc-4098-8afb-1ebc749bb06c
+
+	measure 'Median Deposit (EUR)' =
+			
+			CALCULATE (
+			    MEDIAN ( Transactions[Amount EUR] ),
+			    Transactions[Transaction Type] = "Deposit",
+			    Transactions[Status] = "Completed"
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 5aa69fa7-368c-4abb-864c-5e8ddb2058c8
+
+	measure 'Deposit Count' =
+			
+			CALCULATE (
+			    COUNTROWS ( Transactions ),
+			    Transactions[Transaction Type] = "Deposit",
+			    Transactions[Status] = "Completed"
+			)
+		formatString: #,0
+		displayFolder: Payments
+		lineageTag: 87309ece-a5ac-4dd9-bb60-9dccd926081f
+
+	measure 'Average Monthly Net Deposits (EUR)' =
+			
+			AVERAGEX(
+				KEEPFILTERS(VALUES('Date'[Month Year])),
+				CALCULATE([Net Deposits (EUR)])
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Payments
+		lineageTag: 5670e219-6fec-4d38-9dc6-ff0eaff89bb3
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "AveragePerCategory"
+				}
+
+		changedProperty = FormatString
+
 	column Column1
 		dataType: string
 		isHidden

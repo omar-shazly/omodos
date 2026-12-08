@@ -29,7 +29,7 @@ table 'Daily Balances'
 		annotation SummarizationSetBy = Automatic
 
 	column Balance
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: 80d7126d-74ea-46a9-a069-58c1bc7c5308
@@ -43,7 +43,7 @@ table 'Daily Balances'
 		annotation SummarizationSetBy = Automatic
 
 	column Equity
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: 39a20821-04d3-4845-9341-99a6e5c274e2
@@ -80,19 +80,56 @@ table 'Daily Balances'
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Balance EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: d9ab86c5-09be-473c-9ae7-83ec2a93cab6
+		summarizeBy: sum
+		sourceColumn: Balance EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Equity EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 26acbc8c-3168-4cba-8730-6cd651ea3794
+		summarizeBy: sum
+		sourceColumn: Equity EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
 	partition 'Daily Balances' = m
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database(ServerName, DatabaseName),
-				  #"Navigation 1" = Source{[Schema = "platform", Item = "account_balances_daily"]}[Data],
-				  #"Merged Account" = Table.NestedJoin(#"Navigation 1", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
-				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID"}, {"Client ID"}),
+				  Source = #"platform account_balances_daily",
+				  // Client ID from Account, and (Day 8) the account's currency for the euro rate
+				  #"Merged Account" = Table.NestedJoin(Source, {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
+				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID", "Base Currency"}, {"Client ID", "Base Currency"}),
 				  #"Renamed columns" = Table.RenameColumns(#"Expanded Account", {{"balance_date", "Balance Date"}, {"account_id", "Account ID"}, {"balance", "Balance"}, {"equity", "Equity"}, {"open_positions", "Open Positions"}}),
-				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Balance Date", "Account ID", "Client ID", "Balance", "Equity", "Open Positions"}),
-				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}})
+				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Balance Date", "Account ID", "Client ID", "Balance", "Equity", "Open Positions", "Base Currency"}),
+				  // Day 8: money is Fixed decimal number
+				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}, {"Balance", Currency.Type}, {"Equity", Currency.Type}}),
+				  // Day 8: the euro rate on the balance date, for the account's currency
+				  #"Merged EUR rate" = Table.NestedJoin(#"Set types", {"Balance Date", "Base Currency"}, #"fx eur rates", {"Date", "Currency"}, "EUR rate", JoinKind.LeftOuter),
+				  #"Expanded EUR rate" = Table.ExpandTableColumn(#"Merged EUR rate", "EUR rate", {"Rate"}, {"EUR Rate"}),
+				  // rates are units of currency per euro, so divide
+				  #"Added Balance EUR" = Table.AddColumn(#"Expanded EUR rate", "Balance EUR", each [Balance] / [EUR Rate], type number),
+				  #"Added Equity EUR" = Table.AddColumn(#"Added Balance EUR", "Equity EUR", each [Equity] / [EUR Rate], type number),
+				  #"Removed helper columns" = Table.RemoveColumns(#"Added Equity EUR", {"Base Currency", "EUR Rate"}),
+				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed helper columns", {{"Balance EUR", Currency.Type}, {"Equity EUR", Currency.Type}})
 				in
-				  #"Set types"
+				  #"Set EUR types"
 
 	annotation PBI_ResultType = Table
 

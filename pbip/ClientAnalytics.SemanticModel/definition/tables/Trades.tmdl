@@ -56,7 +56,7 @@ table Trades
 		annotation PBI_FormatHint = {"isGeneralNumber":true}
 
 	column 'Notional USD'
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
 		lineageTag: 49c80e99-25cb-4e81-8b03-f22640a414f2
@@ -88,7 +88,7 @@ table Trades
 		annotation SummarizationSetBy = Automatic
 
 	column 'Client Profit'
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: 2d9e23b1-b45b-462f-80fc-99dcf63c7170
@@ -102,7 +102,7 @@ table Trades
 		annotation SummarizationSetBy = Automatic
 
 	column Commission
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: 1d0876a7-8eae-4501-9f62-19a8e6800eb5
@@ -116,7 +116,7 @@ table Trades
 		annotation SummarizationSetBy = Automatic
 
 	column Swap
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: ce05779e-cc89-4953-a9b6-02802d8a3b37
@@ -130,7 +130,7 @@ table Trades
 		annotation SummarizationSetBy = Automatic
 
 	column 'Spread Cost'
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: 4d691428-7bbe-4b40-85a6-cc6b73b11051
@@ -183,22 +183,92 @@ table Trades
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column 'Spread Cost EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 617ff8e0-7b91-46d1-93d2-396b27089ce9
+		summarizeBy: sum
+		sourceColumn: Spread Cost EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Commission EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 0b6a0654-91f4-4a14-9d19-d9ce4bea14e0
+		summarizeBy: sum
+		sourceColumn: Commission EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Swap EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 827d720f-d6ef-44db-bcca-cdfb4bb42d84
+		summarizeBy: sum
+		sourceColumn: Swap EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column 'Client Profit EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: c3db8f91-9236-412c-83ce-c8056a92817a
+		summarizeBy: sum
+		sourceColumn: Client Profit EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
 	partition Trades = m
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database(ServerName, DatabaseName),
-				  #"Navigation 1" = Source{[Schema = "platform", Item = "trades"]}[Data],
-				  #"Merged Account" = Table.NestedJoin(#"Navigation 1", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
-				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID"}, {"Client ID"}),
+				  Source = #"platform trades",
+				  // Client ID from Account, and (Day 8) the account's currency for the euro rates
+				  #"Merged Account" = Table.NestedJoin(Source, {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
+				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID", "Base Currency"}, {"Client ID", "Base Currency"}),
 				  // dates alone, for the open and close date roles on Day 6 (open positions have no close)
 				  #"Added Open Date" = Table.AddColumn(#"Expanded Account", "Open Date", each DateTime.Date([open_time]), type date),
 				  #"Added Close Date" = Table.AddColumn(#"Added Open Date", "Close Date", each DateTime.Date([close_time]), type date),
 				  #"Renamed columns" = Table.RenameColumns(#"Added Close Date", {{"trade_id", "Trade ID"}, {"account_id", "Account ID"}, {"instrument_id", "Instrument ID"}, {"side", "Side"}, {"volume_lots", "Volume Lots"}, {"notional_usd", "Notional USD"}, {"open_time", "Open Time"}, {"close_time", "Close Time"}, {"profit", "Client Profit"}, {"commission", "Commission"}, {"swap", "Swap"}, {"spread_cost", "Spread Cost"}}),
-				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Trade ID", "Account ID", "Client ID", "Instrument ID", "Open Date", "Close Date", "Open Time", "Close Time", "Side", "Volume Lots", "Notional USD", "Client Profit", "Commission", "Swap", "Spread Cost"}),
-				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}})
+				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Trade ID", "Account ID", "Client ID", "Instrument ID", "Open Date", "Close Date", "Open Time", "Close Time", "Side", "Volume Lots", "Notional USD", "Client Profit", "Commission", "Swap", "Spread Cost", "Base Currency"}),
+				  // Day 8: money is Fixed decimal number
+				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}, {"Notional USD", Currency.Type}, {"Client Profit", Currency.Type}, {"Commission", Currency.Type}, {"Swap", Currency.Type}, {"Spread Cost", Currency.Type}}),
+				  // Day 8: spread and commission are charged when the trade opens, so the open date's rate
+				  #"Merged open rate" = Table.NestedJoin(#"Set types", {"Open Date", "Base Currency"}, #"fx eur rates", {"Date", "Currency"}, "Open rate", JoinKind.LeftOuter),
+				  #"Expanded open rate" = Table.ExpandTableColumn(#"Merged open rate", "Open rate", {"Rate"}, {"Open Rate"}),
+				  // swap and the client's profit are booked when it closes, so the close date's rate (none yet for open trades)
+				  #"Merged close rate" = Table.NestedJoin(#"Expanded open rate", {"Close Date", "Base Currency"}, #"fx eur rates", {"Date", "Currency"}, "Close rate", JoinKind.LeftOuter),
+				  #"Expanded close rate" = Table.ExpandTableColumn(#"Merged close rate", "Close rate", {"Rate"}, {"Close Rate"}),
+				  // rates are units of currency per euro, so divide
+				  #"Added Spread Cost EUR" = Table.AddColumn(#"Expanded close rate", "Spread Cost EUR", each [Spread Cost] / [Open Rate], type number),
+				  #"Added Commission EUR" = Table.AddColumn(#"Added Spread Cost EUR", "Commission EUR", each [Commission] / [Open Rate], type number),
+				  #"Added Swap EUR" = Table.AddColumn(#"Added Commission EUR", "Swap EUR", each [Swap] / [Close Rate], type number),
+				  #"Added Client Profit EUR" = Table.AddColumn(#"Added Swap EUR", "Client Profit EUR", each [Client Profit] / [Close Rate], type number),
+				  #"Removed helper columns" = Table.RemoveColumns(#"Added Client Profit EUR", {"Base Currency", "Open Rate", "Close Rate"}),
+				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed helper columns", {{"Spread Cost EUR", Currency.Type}, {"Commission EUR", Currency.Type}, {"Swap EUR", Currency.Type}, {"Client Profit EUR", Currency.Type}})
 				in
-				  #"Set types"
+				  #"Set EUR types"
 
 	annotation PBI_ResultType = Table
 

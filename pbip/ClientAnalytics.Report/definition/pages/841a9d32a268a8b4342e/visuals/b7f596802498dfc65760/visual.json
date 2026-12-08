@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b7f596802498dfc65760",
+  "position": {
+    "x": 1005,
+    "y": 560,
+    "z": 7,
+    "height": 226.66666666666669,
+    "width": 748.33333333333337,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "queryRef": "Date.Year",
+              "nativeQueryRef": "Year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Average Deposit (EUR)"
+                }
+              },
+              "queryRef": "Key Measures.Average Deposit (EUR)",
+              "nativeQueryRef": "Average Deposit (EUR)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Median Deposit (EUR)"
+                }
+              },
+              "queryRef": "Key Measures.Median Deposit (EUR)",
+              "nativeQueryRef": "Median Deposit (EUR)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Deposit Count"
+                }
+              },
+              "queryRef": "Key Measures.Deposit Count",
+              "nativeQueryRef": "Deposit Count"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Average Monthly Net Deposits (EUR)"
+                }
+              },
+              "queryRef": "Key Measures.Average Monthly Net Deposits (EUR)",
+              "nativeQueryRef": "Average Monthly Net Deposits (EUR)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

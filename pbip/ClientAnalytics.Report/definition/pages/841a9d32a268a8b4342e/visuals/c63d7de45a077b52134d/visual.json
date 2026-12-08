@@ -1,0 +1,80 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c63d7de45a077b52134d",
+  "position": {
+    "x": 1005,
+    "y": 335,
+    "z": 6,
+    "height": 228.33333333333334,
+    "width": 611.66666666666674,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Date"
+                    }
+                  },
+                  "Property": "Year"
+                }
+              },
+              "queryRef": "Date.Year",
+              "nativeQueryRef": "Year"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Net Deposits (EUR)"
+                }
+              },
+              "queryRef": "Key Measures.Net Deposits (EUR)",
+              "nativeQueryRef": "Net Deposits (EUR)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Net Deposits PY (EUR)"
+                }
+              },
+              "queryRef": "Key Measures.Net Deposits PY (EUR)",
+              "nativeQueryRef": "Net Deposits PY (EUR)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Key Measures"
+                    }
+                  },
+                  "Property": "Net Deposits YoY %"
+                }
+              },
+              "queryRef": "Key Measures.Net Deposits YoY %",
+              "nativeQueryRef": "Net Deposits YoY %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

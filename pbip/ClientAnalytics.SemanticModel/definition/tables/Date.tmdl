@@ -90,6 +90,14 @@ table Date
 
 		annotation SummarizationSetBy = Automatic
 
+	column 'Dates With Data' = 'Date'[Date] <= MAX ( Transactions[Transaction Date] )
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: bcbcb4bb-3afc-41e7-94c9-122786a2b867
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Date = calculated
 		mode: import
 		source =

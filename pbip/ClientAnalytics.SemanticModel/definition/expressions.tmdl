@@ -252,3 +252,68 @@ expression 'onboarding vendor export' =
 
 	annotation PBI_ResultType = Table
 
+expression 'fx eur rates' =
+		let
+		    Source = Csv.Document(File.Contents(DataFolder & "fx\eur_reference_rates.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+		    #"Promoted headers" = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+		    // the file writes dates and decimals the US way, whatever the laptop's regional settings
+		    #"Changed type" = Table.TransformColumnTypes(#"Promoted headers", {{"Date", type date}, {"USD", type number}, {"PLN", type number}, {"SEK", type number}}, "en-US"),
+		    // every calendar day from the first published rate to the last
+		    FirstDay = List.Min(#"Changed type"[Date]),
+		    LastDay = List.Max(#"Changed type"[Date]),
+		    #"All days" = Table.FromColumns({List.Dates(FirstDay, Duration.Days(LastDay - FirstDay) + 1, #duration(1, 0, 0, 0))}, {"Date"}),
+		    #"Merged rates" = Table.NestedJoin(#"All days", {"Date"}, #"Changed type", {"Date"}, "Rates", JoinKind.LeftOuter),
+		    #"Expanded rates" = Table.ExpandTableColumn(#"Merged rates", "Rates", {"USD", "PLN", "SEK"}, {"USD", "PLN", "SEK"}),
+		    // fill down copies the value from the row above, so the rows must be in date order first
+		    #"Sorted by date" = Table.Sort(#"Expanded rates", {{"Date", Order.Ascending}}),
+		    // weekends and ECB holidays have no rate: they take the last published one
+		    #"Filled down" = Table.FillDown(#"Sorted by date", {"USD", "PLN", "SEK"}),
+		    // euro amounts convert at 1
+		    #"Added EUR" = Table.AddColumn(#"Filled down", "EUR", each 1, type number),
+		    // one row per day and currency, so the facts can merge on date and currency
+		    #"Unpivoted currencies" = Table.UnpivotOtherColumns(#"Added EUR", {"Date"}, "Currency", "Rate"),
+		    #"Set types" = Table.TransformColumnTypes(#"Unpivoted currencies", {{"Date", type date}, {"Currency", type text}, {"Rate", type number}})
+		in
+		    #"Set types"
+	lineageTag: fafa6842-e39d-4d3e-9984-d0fd32d74a13
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'platform transactions' =
+		let
+		  Source = PostgreSQL.Database(ServerName, DatabaseName),
+		  #"Navigation 1" = Source{[Schema = "platform", Item = "transactions"]}[Data]
+		in
+		    #"Navigation 1"
+	lineageTag: 26bc0f93-b670-4b34-92c9-21a16ace19bd
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'platform account_balances_daily' =
+		let
+		  Source = PostgreSQL.Database(ServerName, DatabaseName),
+		  #"Navigation 1" = Source{[Schema = "platform", Item = "account_balances_daily"]}[Data]
+		in
+		    #"Navigation 1"
+	lineageTag: 14924f42-19dd-4b6d-95cf-5850ddb78b17
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'platform trades' =
+		let
+		  Source = PostgreSQL.Database(ServerName, DatabaseName),
+		  #"Navigation 1" = Source{[Schema = "platform", Item = "trades"]}[Data]
+		in
+		    #"Navigation 1"
+	lineageTag: 1b2b0fd4-435a-435c-bab5-5a06e2780f19
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -10,8 +10,8 @@
       "nodes": [
         {
           "location": {
-            "x": 2175.6910285027516,
-            "y": 515.86647393208978
+            "x": 1600.6910285027516,
+            "y": 463.36647393208978
           },
           "nodeIndex": "KPI Targets",
           "nodeLineageTag": "3b12dc79-1d76-4c06-b967-6ba7cb359709",
@@ -23,8 +23,8 @@
         },
         {
           "location": {
-            "x": 1801.9875639025815,
-            "y": 510.82110706672358
+            "x": 1331.9875639025815,
+            "y": 458.32110706672358
           },
           "nodeIndex": "Marketing Spend",
           "nodeLineageTag": "58b757e5-cebb-4b38-a2e4-7e60d8543493",
@@ -36,8 +36,8 @@
         },
         {
           "location": {
-            "x": 1464.6078232666539,
-            "y": 513.73905066800626
+            "x": 1067.1078232666539,
+            "y": 456.23905066800626
           },
           "nodeIndex": "Onboarding Cases",
           "nodeLineageTag": "425ccc32-4c85-4b26-975a-48f3029db34c",
@@ -49,20 +49,20 @@
         },
         {
           "location": {
-            "x": 355.64282659417921,
-            "y": 521.34272758547263
+            "x": 263.14282659417921,
+            "y": 453.84272758547263
           },
           "nodeIndex": "Daily Balances",
           "nodeLineageTag": "908bbe64-1e95-42b3-a121-a808e81ac581",
           "size": {
-            "height": 244.30096140626381,
+            "height": 315.94220899763377,
             "width": 234
           },
           "zIndex": 12
         },
         {
           "location": {
-            "x": 361.38631450647483,
+            "x": 263.88631450647483,
             "y": 0
           },
           "nodeIndex": "Account",
@@ -75,13 +75,13 @@
         },
         {
           "location": {
-            "x": 744.59767945788235,
+            "x": 532.09767945788235,
             "y": 0
           },
           "nodeIndex": "Client",
           "nodeLineageTag": "f3b030ad-e7d2-44f1-be5d-02159b7ddc01",
           "size": {
-            "height": 364,
+            "height": 396.23856141611645,
             "width": 234
           },
           "zIndex": 9
@@ -102,32 +102,32 @@
         {
           "location": {
             "x": 0,
-            "y": 521.55012304004117
+            "y": 456.55012304004117
           },
           "nodeIndex": "Trades",
           "nodeLineageTag": "88862b6c-7dc4-4f2f-964b-146c0c593d71",
           "size": {
-            "height": 470.87513685273166,
+            "height": 595.05329934443967,
             "width": 234
           },
           "zIndex": 13
         },
         {
           "location": {
-            "x": 716.41101651310453,
-            "y": 521.18808816730984
+            "x": 531.41101651310453,
+            "y": 458.68808816730984
           },
           "nodeIndex": "Transactions",
           "nodeLineageTag": "6faa5b48-0f15-4dac-81ed-53340d0619fb",
           "size": {
-            "height": 400,
+            "height": 456.11897727990652,
             "width": 234
           },
           "zIndex": 14
         },
         {
           "location": {
-            "x": 1464.9937852252474,
+            "x": 1044.9937852252474,
             "y": 0
           },
           "nodeIndex": "Channel",
@@ -140,8 +140,8 @@
         },
         {
           "location": {
-            "x": 1100.2300610215343,
-            "y": 518.688057632135
+            "x": 797.73006102153431,
+            "y": 458.68805763213504
           },
           "nodeIndex": "Payment Attempts",
           "nodeLineageTag": "257849d4-d518-4c85-8736-364d3f574e7c",
@@ -153,7 +153,7 @@
         },
         {
           "location": {
-            "x": 1116.2470601263342,
+            "x": 783.74706012633419,
             "y": 0
           },
           "nodeIndex": "Payment Provider",
@@ -166,8 +166,8 @@
         },
         {
           "location": {
-            "x": 350.12193036944473,
-            "y": 1156.6405437544852
+            "x": 271.65182640349718,
+            "y": 1120.5953962752546
           },
           "nodeIndex": "Date",
           "nodeLineageTag": "4f47ae04-d210-4763-80c4-597e8251034b",
@@ -179,8 +179,8 @@
         },
         {
           "location": {
-            "x": 8.02507769618613,
-            "y": 1166.9208870323091
+            "x": 2.0549737302386148,
+            "y": 1123.9355316211836
           },
           "nodeIndex": "Registration Date",
           "nodeLineageTag": "98ee9b65-ab58-4374-b4b9-9aed0fb15486",
@@ -192,20 +192,20 @@
         },
         {
           "location": {
-            "x": 2541.1793379577944,
-            "y": 0
+            "x": 1903.6793379577944,
+            "y": 2.5
           },
           "nodeIndex": "Key Measures",
           "nodeLineageTag": "9d713498-04b8-4907-9823-95a2bac45e4c",
           "size": {
-            "height": 370.03530352416237,
+            "height": 730.27339876225767,
             "width": 234
           },
           "zIndex": 15
         }
       ],
       "name": "All tables",
-      "zoomValue": 40,
+      "zoomValue": 59.191992184033637,
       "pinKeyFieldsToTop": false,
       "showExtraHeaderInfo": false,
       "hideKeyFieldsWhenCollapsed": false,

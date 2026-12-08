@@ -31,7 +31,7 @@ table Transactions
 		annotation SummarizationSetBy = Automatic
 
 	column Amount
-		dataType: double
+		dataType: decimal
 		isHidden
 		formatString: #,0.00
 		lineageTag: 11e53c9f-d672-4b3e-91b8-c7a69d6888e2
@@ -122,13 +122,26 @@ table Transactions
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column 'Amount EUR'
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 59eb39c9-5445-4c36-897b-8cab3c3098a6
+		summarizeBy: sum
+		sourceColumn: Amount EUR
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
 	partition Transactions = m
 		mode: import
 		source =
 				let
-				  Source = PostgreSQL.Database(ServerName, DatabaseName),
-				  #"Navigation 1" = Source{[Schema = "platform", Item = "transactions"]}[Data],
-				  #"Kept valid amounts" = Table.SelectRows(#"Navigation 1", each [amount] > 0 and [amount] < 1000000),
+				  Source = #"platform transactions",
+				  #"Kept valid amounts" = Table.SelectRows(Source, each [amount] > 0 and [amount] < 1000000),
 				  // Client ID from Account, so Client filters this table directly
 				  #"Merged Account" = Table.NestedJoin(#"Kept valid amounts", {"account_id"}, Account, {"Account ID"}, "Account", JoinKind.LeftOuter),
 				  #"Expanded Account" = Table.ExpandTableColumn(#"Merged Account", "Account", {"Client ID"}, {"Client ID"}),
@@ -136,9 +149,17 @@ table Transactions
 				  #"Added Transaction Date" = Table.AddColumn(#"Expanded Account", "Transaction Date", each DateTime.Date([created_at]), type date),
 				  #"Renamed columns" = Table.RenameColumns(#"Added Transaction Date", {{"transaction_id", "Transaction ID"}, {"account_id", "Account ID"}, {"transaction_type", "Transaction Type"}, {"amount", "Amount"}, {"currency", "Currency"}, {"payment_method", "Payment Method"}, {"payment_provider", "Provider"}, {"provider_reference", "Order Ref"}, {"status", "Status"}, {"created_at", "Created At"}}),
 				  #"Reordered columns" = Table.ReorderColumns(#"Renamed columns", {"Transaction ID", "Account ID", "Client ID", "Transaction Date", "Created At", "Transaction Type", "Status", "Amount", "Currency", "Payment Method", "Provider", "Order Ref"}),
-				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}})
+				  // Day 8: money is Fixed decimal number
+				  #"Set types" = Table.TransformColumnTypes(#"Reordered columns", {{"Client ID", Int64.Type}, {"Amount", Currency.Type}}),
+				  // Day 8: the euro rate on the transaction date, for the transaction's currency
+				  #"Merged EUR rate" = Table.NestedJoin(#"Set types", {"Transaction Date", "Currency"}, #"fx eur rates", {"Date", "Currency"}, "EUR rate", JoinKind.LeftOuter),
+				  #"Expanded EUR rate" = Table.ExpandTableColumn(#"Merged EUR rate", "EUR rate", {"Rate"}, {"EUR Rate"}),
+				  // rates are units of currency per euro, so divide
+				  #"Added Amount EUR" = Table.AddColumn(#"Expanded EUR rate", "Amount EUR", each [Amount] / [EUR Rate], type number),
+				  #"Removed EUR Rate" = Table.RemoveColumns(#"Added Amount EUR", {"EUR Rate"}),
+				  #"Set EUR types" = Table.TransformColumnTypes(#"Removed EUR Rate", {{"Amount EUR", Currency.Type}})
 				in
-				  #"Set types"
+				  #"Set EUR types"
 
 	annotation PBI_ResultType = Table
 
