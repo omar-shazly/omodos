@@ -11,7 +11,12 @@ table 'Key Measures'
 		displayFolder: Trading
 		lineageTag: b820a03f-d804-43ce-8659-152f522f4115
 
-	measure Registrations = COUNT ( Client[Registered At] )
+	measure Registrations =
+			
+			CALCULATE (
+			    COUNT ( Client[Registered At] ),
+			    TREATAS ( VALUES ( 'Date'[Date] ), Client[Registered Date] )
+			)
 		formatString: #,0
 		displayFolder: Acquisition
 		lineageTag: f8e1d04d-378c-4065-b9a0-40ffb4c84d07
@@ -219,6 +224,30 @@ table 'Key Measures'
 				}
 
 		changedProperty = FormatString
+
+	measure 'First-Time Depositors' =
+			
+			CALCULATE (
+			    COUNTROWS ( Client ),
+			    TREATAS ( VALUES ( 'Date'[Date] ), Client[First Deposit Date] ),
+			    NOT ISBLANK ( Client[First Deposit Date] ),
+			    Client[Client ID] <> -1
+			)
+		formatString: #,0
+		displayFolder: Acquisition
+		lineageTag: 4cb81eb2-aad5-4e7e-8181-c578d9647862
+
+	measure 'Target Net Deposits (EUR)' =
+			
+			IF (
+			    NOT ISFILTERED ( 'Date'[Date] )
+			        && NOT ISFILTERED ( 'Date'[Weekday] )
+			        && NOT ISFILTERED ( 'Date'[Weekday Number] ),
+			    SUM ( 'KPI Targets'[Target Net Deposits] )
+			)
+		formatString: "€"\ #,0;-"€"\ #,0;"€"\ #,0
+		displayFolder: Targets
+		lineageTag: e176d198-bdd0-414b-811c-96fbc05c5d61
 
 	column Column1
 		dataType: string

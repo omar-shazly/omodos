@@ -1,0 +1,45 @@
+{
+  "name": "Omodos",
+  "dataColors": [
+    "#1F5F8B",
+    "#C8660F",
+    "#2A7F78",
+    "#8C3B5E",
+    "#6B7280",
+    "#9A7A0E",
+    "#4A7FBF",
+    "#55803A"
+  ],
+  "good": "#1A7F4B",
+  "neutral": "#A87A00",
+  "bad": "#B03A2E",
+  "maximum": "#1F5F8B",
+  "center": "#9DBAD3",
+  "minimum": "#E8F1F8",
+  "null": "#F6F7F9",
+  "background": "#FFFFFF",
+  "foreground": "#1D2433",
+  "tableAccent": "#1F5F8B",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2433"
+    },
+    "title": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2433"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#1D2433"
+    },
+    "label": {
+      "fontSize": 10,
+      "fontFace": "Segoe UI",
+      "color": "#5B6475"
+    }
+  }
+}

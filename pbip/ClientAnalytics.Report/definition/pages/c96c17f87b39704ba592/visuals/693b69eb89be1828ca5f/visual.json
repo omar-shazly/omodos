@@ -1,34 +1,20 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "1d76cbcd2f0320e6a974",
+  "name": "693b69eb89be1828ca5f",
   "position": {
-    "x": 10,
-    "y": 440,
-    "z": 2,
-    "height": 240,
-    "width": 768,
-    "tabOrder": 2
+    "x": 16,
+    "y": 16,
+    "z": 1000,
+    "height": 104,
+    "width": 1024,
+    "tabOrder": 1000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "cardVisual",
     "query": {
       "queryState": {
-        "Values": {
+        "Data": {
           "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Payment Provider"
-                    }
-                  },
-                  "Property": "Provider"
-                }
-              },
-              "queryRef": "Payment Provider.Provider",
-              "nativeQueryRef": "Provider"
-            },
             {
               "field": {
                 "Measure": {
@@ -70,24 +56,42 @@
               },
               "queryRef": "Key Measures.Approval Rate",
               "nativeQueryRef": "Approval Rate"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Attempt Share"
-                }
-              },
-              "queryRef": "Key Measures.Attempt Share",
-              "nativeQueryRef": "Attempt Share"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Key Measures.Attempts"
+          }
+        },
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Key Measures.Approved Attempts"
+          }
+        }
+      ]
     },
     "drillFilterOtherVisuals": true
   }

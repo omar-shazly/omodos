@@ -1,19 +1,19 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
-  "name": "c63d7de45a077b52134d",
+  "name": "05cdd830a033f5b0802d",
   "position": {
-    "x": 1006.0130718954248,
-    "y": 625.359477124183,
-    "z": 6,
-    "height": 228.33333333333334,
-    "width": 611.66666666666674,
-    "tabOrder": 6
+    "x": 16,
+    "y": 136,
+    "z": 2000,
+    "height": 280,
+    "width": 616,
+    "tabOrder": 2000
   },
   "visual": {
-    "visualType": "tableEx",
+    "visualType": "lineChart",
     "query": {
       "queryState": {
-        "Values": {
+        "Category": {
           "projections": [
             {
               "field": {
@@ -23,12 +23,17 @@
                       "Entity": "Date"
                     }
                   },
-                  "Property": "Year"
+                  "Property": "Month"
                 }
               },
-              "queryRef": "Date.Year",
-              "nativeQueryRef": "Year"
-            },
+              "queryRef": "Date.Month",
+              "nativeQueryRef": "Month",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
             {
               "field": {
                 "Measure": {
@@ -56,24 +61,53 @@
               },
               "queryRef": "Key Measures.Net Deposits PY (EUR)",
               "nativeQueryRef": "Net Deposits PY (EUR)"
-            },
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Key Measures"
-                    }
-                  },
-                  "Property": "Net Deposits YoY %"
-                }
-              },
-              "queryRef": "Key Measures.Net Deposits YoY %",
-              "nativeQueryRef": "Net Deposits YoY %"
             }
           ]
         }
       }
+    },
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1000D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Net deposits by month: this year and last year'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
     },
     "drillFilterOtherVisuals": true
   }
