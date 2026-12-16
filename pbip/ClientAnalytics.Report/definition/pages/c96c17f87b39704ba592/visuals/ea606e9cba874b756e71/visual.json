@@ -163,51 +163,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "fc0d81b0d1794c0ac5b7",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Payment Provider"
-              }
-            },
-            "Property": "Provider"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "9f2c82036c24255c417f",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Key Measures"
-              }
-            },
-            "Property": "Attempts"
-          }
-        },
-        "type": "Advanced"
-      },
-      {
-        "name": "229baebe6edf803f1b23",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Key Measures"
-              }
-            },
-            "Property": "Approval Rate"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

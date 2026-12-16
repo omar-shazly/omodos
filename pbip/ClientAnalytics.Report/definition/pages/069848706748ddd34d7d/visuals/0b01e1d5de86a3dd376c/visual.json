@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 432,
-    "z": 5000,
+    "z": 4000,
     "height": 272,
     "width": 616,
-    "tabOrder": 5000
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -106,6 +106,19 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualTooltip": [
+        {
+          "properties": {
+            "section": {
+              "expr": {
+                "Literal": {
+                  "Value": "'c13cab56ec46ec42e121'"
                 }
               }
             }

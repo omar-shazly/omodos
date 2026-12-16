@@ -249,6 +249,29 @@ table 'Key Measures'
 		displayFolder: Targets
 		lineageTag: e176d198-bdd0-414b-811c-96fbc05c5d61
 
+	measure 'Client Detail Title' =
+			
+			IF (
+			    HASONEVALUE ( Client[Client ID] ),
+			    SELECTEDVALUE ( Client[Client Name] ) & " (client "
+			        & SELECTEDVALUE ( Client[Client ID] ) & ", "
+			        & SELECTEDVALUE ( Client[Country] ) & ")",
+			    "Client detail: drill through from a client"
+			)
+		displayFolder: Report Labels
+		lineageTag: 99c35524-9ea8-431f-8f24-5260651a7cff
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Region Tooltip Title' =
+			
+			SELECTEDVALUE ( Client[Region], "All regions" )
+			    & IF ( HASONEVALUE ( 'Date'[Year] ), ", " & SELECTEDVALUE ( 'Date'[Year] ) )
+		displayFolder: Report Labels
+		lineageTag: a2300e32-cd68-4902-a4d9-d070efbf1b76
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
 	column Column1
 		dataType: string
 		isHidden

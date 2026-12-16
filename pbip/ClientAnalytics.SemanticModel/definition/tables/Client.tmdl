@@ -121,6 +121,14 @@ table Client
 
 		annotation UnderlyingDateTimeDataType = Date
 
+	column 'Client Name'
+		dataType: string
+		lineageTag: fe695814-2c06-4595-890d-65caa377149c
+		summarizeBy: none
+		sourceColumn: Client Name
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Client = m
 		mode: import
 		source =
@@ -143,9 +151,10 @@ table Client
 				  #"Renamed columns" = Table.RenameColumns(#"Added Unknown client", {{"client_id", "Client ID"}, {"first_name", "First Name"}, {"last_name", "Last Name"}, {"email", "Email"}, {"date_of_birth", "Date of Birth"}, {"acquisition_channel", "Acquisition Channel"}, {"registered_at", "Registered At"}, {"country_code", "Country Code"}, {"country_name", "Country"}, {"region", "Region"}}),
 				  #"Set types" = Table.TransformColumnTypes(#"Renamed columns", {{"Client ID", Int64.Type}, {"First Name", type text}, {"Last Name", type text}, {"Email", type text}, {"Date of Birth", type date}, {"Acquisition Channel", type text}, {"Registered At", type datetime}, {"Country Code", type text}, {"Country", type text}, {"Region", type text}}),
 				    #"Inserted Date" = Table.AddColumn(#"Set types", "Date", each DateTime.Date([Registered At]), type date),
-				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Date",{{"Date", "Registered Date"}})
+				    #"Renamed Columns" = Table.RenameColumns(#"Inserted Date",{{"Date", "Registered Date"}}),
+				    #"Inserted Merged Column" = Table.AddColumn(#"Renamed Columns", "Client Name", each Text.Combine({[First Name], [Last Name]}, " "), type text)
 				in
-				  #"Renamed Columns"
+				  #"Inserted Merged Column"
 
 	annotation PBI_ResultType = Table
 

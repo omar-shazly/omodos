@@ -226,51 +226,5 @@
       ]
     },
     "drillFilterOtherVisuals": true
-  },
-  "filterConfig": {
-    "filters": [
-      {
-        "name": "bf30703ecb451bd0e215",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Payment Provider"
-              }
-            },
-            "Property": "Provider"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "1a3af2b1d750531b8d02",
-        "field": {
-          "Column": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Date"
-              }
-            },
-            "Property": "Month"
-          }
-        },
-        "type": "Categorical"
-      },
-      {
-        "name": "6059aa9ff931d414957f",
-        "field": {
-          "Measure": {
-            "Expression": {
-              "SourceRef": {
-                "Entity": "Key Measures"
-              }
-            },
-            "Property": "Approval Rate"
-          }
-        },
-        "type": "Advanced"
-      }
-    ]
   }
 }

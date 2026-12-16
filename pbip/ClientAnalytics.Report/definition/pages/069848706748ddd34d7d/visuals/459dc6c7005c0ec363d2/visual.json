@@ -1,0 +1,16 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "459dc6c7005c0ec363d2",
+  "position": {
+    "x": 16,
+    "y": 136,
+    "z": 6000,
+    "height": 280,
+    "width": 616,
+    "tabOrder": 5000
+  },
+  "visualGroup": {
+    "displayName": "Net deposits trend",
+    "groupMode": "ScaleMode"
+  }
+}

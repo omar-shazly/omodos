@@ -19,7 +19,7 @@
   <div class="fictional"><strong>Fictional case.</strong> The company, its people, systems and data are invented for this portfolio. Any resemblance to a real firm is coincidental. All data is synthetic.</div>
   <h1>Client Analytics</h1>
   <p class="lede">One semantic model and a multi-page report that follow Omodos's clients from registration to deposits, trading and retention, then publish them to the Power BI service with each account manager limited to their own clients.</p>
-  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. Semantic model done: the relationships, the date table, role-playing dates, the table and column properties, the DAX measures, euro amounts, time intelligence through a calculation group, semi-additive balances, statistics and performance tuning. Report in progress: the Overview and Payments pages, with a theme, a visual chosen for each question, slicers and filters, conditional formatting and a visual calculation. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
+  <div class="callout"><strong>Status:</strong> data preparation done: the connection, profiling, cleaning, transformation and the star schema in Power Query. Semantic model done: the relationships, the date table, role-playing dates, the table and column properties, the DAX measures, euro amounts, time intelligence through a calculation group, semi-additive balances, statistics and performance tuning. Report in progress: the Overview, Payments and Trading and revenue pages, with a theme, a visual chosen for each question, slicers and filters, conditional formatting and a visual calculation; a Client detail page reached by drillthrough; page navigation, synced slicers, a report page tooltip and bookmarks. This page grows as each part is built. The <a href="../case/">case brief</a> sets out the business and the questions.</div>
 
   <h2 id="prepare">1. Data preparation <span class="status done">Done</span></h2>
   <p>Connecting Power BI to the PostgreSQL trading database, the payment-provider CSV folder, the Excel workbook and the JSON feed; profiling and cleaning the planted defects; and shaping the result into fact and dimension tables in Power Query.</p>
@@ -420,7 +420,7 @@ in
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.3 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data">synthetic data and load script</a></p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data">synthetic data and load script</a></p>
   <h2 id="model">2. Semantic model and DAX <span class="status done">Done</span></h2>
   <p>A star schema with one date table and role-playing dates, measures for deposits, conversion, revenue, active traders and retention, semi-additive client balances, time intelligence through a calculation group, and performance tuning.</p>
 
@@ -518,7 +518,7 @@ SELECTCOLUMNS (
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the relationships in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/relationships.tmdl">relationships.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.3 MB)</a></p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the relationships in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/relationships.tmdl">relationships.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a></p>
   <h3 id="measures">Measures and CALCULATE</h3>
   <p>A <strong>measure</strong> is a DAX formula that Power BI evaluates whenever a visual asks for a number, for exactly the slice that cell shows: one year, one provider, one channel. That slice is the cell's <strong>filter context</strong>. Nothing is stored, and the measure recalculates on every click. The first ten measures count and add. The euro amounts (deposits, net deposits, revenue, balances) come in the next part, once daily exchange rates convert each account's currency to euros.</p>
   <p>All measures live in one table, Key Measures, which holds no data of its own (a single hidden column) and sits at the top of the Data pane. Display folders group the measures by subject.</p>
@@ -610,7 +610,7 @@ CALCULATE (
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.3 MB)</a></p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a></p>
   <h3 id="euro">Euro amounts from daily exchange rates</h3>
   <p>Each account holds money in its own currency: 1,788 accounts in euros, 461 in US dollars, 134 in Polish zloty and 64 in Swedish kronor. Adding the source amounts as they are mixes the four: completed deposits come to 4,095,810 that way, but to 2,709,051 in euros. So every amount is converted to euros before a measure uses it.</p>
   <p>The rates file gives, for each European Central Bank business day, how many units of each currency one euro buys: USD 1.0345 means one euro buys 1.0345 dollars, so an amount in dollars is divided by the rate. Deposits happen every day and some balance dates fall on ECB holidays, so each day takes the last rate published on or before it. A staging query, which isn't loaded into the model, turns the file into one row per day and currency:</p>
@@ -780,7 +780,7 @@ AVERAGEX(
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the queries in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/expressions.tmdl">expressions.tmdl</a> and the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.3 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data/fx">exchange rates</a></p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the queries in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/expressions.tmdl">expressions.tmdl</a> and the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a> · <a href="https://github.com/omar-shazly/omodos/tree/main/data/fx">exchange rates</a></p>
   <h3 id="calculation-group">A calculation group for time intelligence</h3>
   <p>The four time measures above serve one base measure. Revenue, deposits, registrations and the approval rate would each need four more, the pile of near-identical measures that Microsoft built calculation groups to remove. A <strong>calculation group</strong> is a special table whose rows, called <strong>calculation items</strong>, are DAX expressions applied to whichever measure a visual shows. Inside an item, SELECTEDMEASURE stands for that measure. The group here, Time Intelligence, has one column, Time Calculation, and five items in this order:</p>
 <pre><code>Current = SELECTEDMEASURE ()
@@ -904,21 +904,21 @@ ORDER BY [Cardinality] DESC</code></pre>
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the group in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Time%20Intelligence.tmdl">Time Intelligence.tmdl</a>, the balances query in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Daily%20Balances.tmdl">Daily Balances.tmdl</a> and the DAX queries in <a href="https://github.com/omar-shazly/omodos/tree/main/pbip/ClientAnalytics.SemanticModel/DAXQueries">DAXQueries</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.3 MB)</a></p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the group in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Time%20Intelligence.tmdl">Time Intelligence.tmdl</a>, the balances query in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Daily%20Balances.tmdl">Daily Balances.tmdl</a> and the DAX queries in <a href="https://github.com/omar-shazly/omodos/tree/main/pbip/ClientAnalytics.SemanticModel/DAXQueries">DAXQueries</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a></p>
   <h2 id="report">3. Report <span class="status progress">In progress</span></h2>
-  <p>The report answers the case brief's questions one page at a time, for the people who ask them. Two pages are built: an Overview for management and a Payments page for the payments team. Next come a client detail page reached by drillthrough, custom tooltips and bookmarks, then pages for trading, onboarding and retention with trend and outlier analysis, and finally a mobile layout and accessibility checks.</p>
+  <p>The report answers the case brief's questions one page at a time, for the people who ask them. Built so far: an Overview for management, a Payments page for the payments team, the start of a Trading and revenue page for account managers, and a Client detail page reached by drillthrough. Next come pages for onboarding and retention with trend and outlier analysis, then a mobile layout and accessibility checks.</p>
 
   <h3 id="overview-page">The Overview page</h3>
   <p>Management's question is whether Omodos is growing. One Year slicer drives every number on the page, and each question gets the visual made for it.</p>
   <figure>
-    <a href="../assets/img/client-analytics/report-overview.png"><img src="../assets/img/client-analytics/report-overview.png" width="1444" height="811" alt="The Overview page with 2026 selected. A row of cards: Net Deposits (EUR) € 896K, Revenue (EUR) € 148K, Active Traders 566, Registrations 1,248 and First-Time Depositors 416, next to a Year slicer with 2025 and 2026 tiles. Below them: a line chart of net deposits by month against last year; a KPI showing € 96,087 against a goal of € 98,000 (-1.95%); stacked columns of spread, commission and swap revenue by month; and a bar chart of net deposits by client region, from Western Europe, the largest, to Unknown." loading="lazy"></a>
+    <a href="../assets/img/client-analytics/report-overview.png"><img src="../assets/img/client-analytics/report-overview.png" width="1444" height="811" alt="The Overview page with 2026 selected. Across the top, a page navigator with Overview, Payments and Trading and revenue buttons, Overview highlighted. A row of cards: Net Deposits (EUR) € 896K, Revenue (EUR) € 148K, Active Traders 566, Registrations 1,248 and First-Time Depositors 416, next to a Year slicer with 2025 and 2026 tiles. Below them: a line chart titled Net deposits: this year vs last year, with two buttons, vs last year (selected) and Rolling 3M; a KPI showing € 96,087 against a goal of € 98,000 (-1.95%); stacked columns of spread, commission and swap revenue by month; and a bar chart of net deposits by client region, from Western Europe, the largest, to Unknown." loading="lazy"></a>
     <figcaption>The Overview with 2026 selected.</figcaption>
   </figure>
   <p><strong>What it tells management.</strong> In 2026 Omodos took in € 896K of net deposits and € 148K of revenue, with 1,248 registrations and 416 first-time depositors. Net deposits ran ahead of 2025 for most of the year but fell below it from August to October. November recovered to € 96K, 2% short of its € 98K target, and spread charges make up most of revenue.</p>
   <p><strong>A visual for each question.</strong></p>
   <ul>
     <li><strong>Headline numbers:</strong> one card visual holding five values. Microsoft notes that a single card with several values loads faster than several cards, because it sends fewer queries.</li>
-    <li><strong>This year against last year, by month:</strong> a line chart, the form for change over time. The prior-year line comes from the calculation group's PY item, which stops at the last month with data.</li>
+    <li><strong>This year against last year, by month:</strong> a line chart, the form for change over time. The prior-year line comes from the calculation group's PY item, which stops at the last month with data. Two buttons switch the chart to a rolling three-month total (see <a href="#bookmarks">bookmarks</a>).</li>
     <li><strong>Net deposits against the monthly target:</strong> a KPI visual, which shows the latest month's value, its distance from the target and the trend behind it.</li>
     <li><strong>Revenue by type:</strong> stacked columns, because spread, commission and swap add up to total revenue.</li>
     <li><strong>Net deposits by client region:</strong> a bar chart sorted from high to low, the easiest form for comparing named categories.</li>
@@ -983,7 +983,84 @@ IF (
       </tbody>
     </table>
   </div>
-  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the report pages in <a href="https://github.com/omar-shazly/omodos/tree/main/pbip/ClientAnalytics.Report/definition/pages">definition/pages</a>, the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> and the theme in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/omodos-theme.json">omodos-theme.json</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.3 MB)</a></p>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the report pages in <a href="https://github.com/omar-shazly/omodos/tree/main/pbip/ClientAnalytics.Report/definition/pages">definition/pages</a>, the measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> and the theme in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/omodos-theme.json">omodos-theme.json</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a></p>
+  <h3 id="drillthrough">Trading and revenue, and drillthrough to a client</h3>
+  <p>Account managers ask which clients bring in the most revenue and what is happening with each of them. The Trading and revenue page starts with the ten clients with the most revenue in the selected year, and any row opens a page about that one client.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/report-trading-top-clients.png"><img src="../assets/img/client-analytics/report-trading-top-clients.png" width="1094" height="800" alt="A table titled Top 10 clients by revenue (EUR) with 2026 selected, sorted by revenue: Marie Schmidt, Germany, € 4,798 revenue, 435 trades, € 13,330 net deposits, € 5,897 closing equity, selected; then Agnieszka Zieliński, Ciara Doyle, Lukas Schneider, Michał Woźniak, Álvaro Pérez, Inès Petit with net deposits of -€ 5,468 and € 518 equity, Ionuț Gheorghe, Emma Mulder with € 25,330 net deposits and € 22,923 equity, and Pablo Martínez. Total revenue € 32,411. A Client details button above the table is active." loading="lazy"></a>
+    <figcaption>The ten clients with the most revenue in 2026, with Marie Schmidt selected and the Client details button active.</figcaption>
+  </figure>
+  <p><strong>What it shows.</strong> Marie Schmidt brought in the most revenue in 2026, € 4,798. Lukas Schneider, the top client across both years with € 9,121, is fourth: most of his trading was in 2025, and his equity is down to € 1,208, against € 16,896 he has paid in, net of withdrawals. Inès Petit took out € 5,468 more than she paid in this year and has € 518 left, a sign she may leave. Emma Mulder paid in € 25,330 this year and still holds € 22,923.</p>
+  <p><strong>A top N table.</strong> The table's Client ID has a visual-level Top N filter, the top 10 by Revenue (EUR), and a second filter leaves out the Unknown client. Clicking a column header sorts the table; it opens sorted by revenue, highest first. The headers are renamed for this visual only, so the model keeps its full names.</p>
+  <p><strong>A client name from Power Query.</strong> Merge Columns joins first and last name with a space. Columns are best built as close to the source as possible, so the name is a Power Query step rather than a DAX column:</p>
+<pre><code>#"Inserted Merged Column" = Table.AddColumn(
+    #"Renamed Columns", "Client Name",
+    each Text.Combine({[First Name], [Last Name]}, " "), type text)</code></pre>
+  <p>Text.Combine skips nulls, so the Unknown client, which has no last name, reads "Unknown client" with no trailing space.</p>
+  <p><strong>Drillthrough.</strong> Client detail is a drillthrough page: Client ID sits in its Drill through well, so right-clicking a row in any visual that shows Client ID offers Drill through › Client detail, and the page opens filtered to that client. Keep all filters is on, so the selected year comes along, and Power BI adds the back button. The page is hidden from the page list, since it only makes sense for one client. A Client details button above the table does the same as the right-click. It stays disabled until one row is selected, and its tooltip says so.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/report-client-detail.png"><img src="../assets/img/client-analytics/report-client-detail.png" width="1444" height="809" alt="The Client detail page for Marie Schmidt (client 100838, Germany) with 2026 carried over. A back button at the top left. Cards: Net Deposits (EUR) € 13,330, Revenue (EUR) € 4,798, Trades Opened 435, Closing Equity (EUR) € 5,897. A combo chart of net deposits by month as columns and closing equity as a line, from Jan to Nov 2026: equity dips to about € 3K in March, then rises to about € 6K from July. A table of her one account, 5000856, Standard, EUR, Active, account manager Katrin Vogel, desk DACH &amp; Nordics." loading="lazy"></a>
+    <figcaption>Client detail for Marie Schmidt, opened from the table with 2026 selected.</figcaption>
+  </figure>
+  <p>The title is a measure, set as the card's title through Field value:</p>
+<pre><code>Client Detail Title =
+IF (
+    HASONEVALUE ( Client[Client ID] ),
+    SELECTEDVALUE ( Client[Client Name] ) &amp; " (client "
+        &amp; SELECTEDVALUE ( Client[Client ID] ) &amp; ", "
+        &amp; SELECTEDVALUE ( Client[Country] ) &amp; ")",
+    "Client detail: drill through from a client"
+)</code></pre>
+  <p>HASONEVALUE checks that exactly one client is in the filter; SELECTEDVALUE then returns that client's name, ID and country. Marie's page shows what the table can't: her equity dipped in the spring, then rose through the summer to € 5,897, while she kept paying in.</p>
+
+  <h3 id="navigation">Navigation, synced slicers, interactions and a tooltip</h3>
+  <p><strong>Page navigator.</strong> A row of buttons across the top of each page, one for each page. It follows the report: when a page is added, renamed or moved, the buttons change with it. The hidden pages, Client detail and the tooltip page, are left off. To make room, the card row and the Year slicer are 80 px tall.</p>
+  <p><strong>Synced slicers.</strong> One Year slicer drives the Overview, Payments and Trading and revenue pages. The Sync slicers pane has two columns for each page: Sync applies the selection on that page, and Visible puts a copy of the slicer there. Client detail is in neither, because the drillthrough already brings the year with it.</p>
+  <p><strong>Interactions and sorting.</strong> Clicking a bar in Net deposits by client region filters the Overview's other visuals except the target KPI, whose interaction is set to None in Edit interactions. The target is company-wide, so a single region measured against it would look like a miss. The revenue columns are sorted by month in calendar order and the regions by net deposits, highest first.</p>
+  <p><strong>A report page tooltip.</strong> Hovering over a region shows a small report page in place of the default tooltip: that region's registrations, first deposits, active traders and revenue for the selected year. The page uses the 320 × 240 tooltip size, has Tooltip switched on in its page information and Region in its Tooltip fields, and is assigned to the region chart under Format › Tooltips. Its title is another measure:</p>
+<pre><code>Region Tooltip Title =
+SELECTEDVALUE ( Client[Region], "All regions" )
+    &amp; IF ( HASONEVALUE ( 'Date'[Year] ), ", " &amp; SELECTEDVALUE ( 'Date'[Year] ) )</code></pre>
+  <figure>
+    <a href="../assets/img/client-analytics/report-region-tooltip.png"><img src="../assets/img/client-analytics/report-region-tooltip.png" width="860" height="728" alt="The tooltip over the Western Europe bar of the region chart, titled Western Europe, 2026, with four cards in a two-by-two grid: Registrations 460, First Deposits 156, Active Traders 206, Revenue € 55K." loading="lazy"></a>
+    <figcaption>Hovering over Western Europe with 2026 selected.</figcaption>
+  </figure>
+  <p>Western Europe accounts for about 37% of each number: 460 of 1,248 registrations, 156 of 416 first deposits, 206 of 566 active traders and € 55K of € 148K revenue. Its conversion from registration to first deposit, 34%, is close to the company's 33%. It leads because it has the most clients, not because they convert or trade more.</p>
+
+  <h3 id="bookmarks">Bookmarks and the Selection pane</h3>
+  <p>Two buttons on the Overview's net deposits chart switch it between this year against last year and a rolling three-month total.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/report-trend-toggle.png"><img src="../assets/img/client-analytics/report-trend-toggle.png" width="875" height="403" alt="The chart Net deposits: rolling 3 months, with the Rolling 3M button selected next to a vs last year button. The monthly net deposits line runs between € 30K and € 115K; the rolling three-month line rises from about € 170K in January to about € 290K in May, falls to about € 170K in October and turns up to about € 205K in November." loading="lazy"></a>
+    <figcaption>The Rolling 3M view: each point is the total of that month and the two before it.</figcaption>
+  </figure>
+  <p><strong>How it works.</strong> Two line charts sit in exactly the same place, grouped in the Selection pane as Net deposits trend. The Selection pane lists every object on the page from front to back, hides or shows each one, and groups them. Two bookmarks save which chart is visible. Each has Data switched off, so switching views keeps the reader's year, and applies to selected visuals only, the two charts, so the rest of the page is left alone. A bookmark navigator shows the two bookmarks as buttons and highlights the one in use. It sits in the same group, in front of the charts, so it stays clickable.</p>
+  <figure>
+    <a href="../assets/img/client-analytics/report-sync-selection-bookmarks.png"><img src="../assets/img/client-analytics/report-sync-selection-bookmarks.png" width="1130" height="688" alt="Three panes side by side. Sync slicers: the Year slicer is synced and visible on Overview, Payments and Trading and revenue, and neither on Client detail. Selection, in layer order: the Net deposits trend group holding Bookmark navigator, Net deposits: rolling 3 months, and Net deposits: this year vs last year, hidden; then Page navigator, the region chart, the revenue chart, the KPI, Card and Slicer. Bookmarks: the Net deposits trend group with vs last year and Rolling 3M." loading="lazy"></a>
+    <figcaption>The Sync slicers, Selection and Bookmarks panes behind the Overview.</figcaption>
+  </figure>
+  <p><strong>What the rolling view shows.</strong> Net deposits over three months peaked at about € 290K for March to May, fell to about € 170K for August to October and turned up in November. The September dip in the monthly line was part of a slowdown from July to October, not a one-off. Because the rolling line is a three-month total, it runs about three times higher than the monthly line on the same axis.</p>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th scope="col">Decision</th><th scope="col">Choice</th><th scope="col">Why</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Top clients</th><td>A table with a visual-level Top N filter: the top 10 by revenue</td><td>Drillthrough needs a visual that lists clients, and a table shows several measures for each.</td></tr>
+        <tr><th scope="row">Client name</th><td>Built in Power Query with Merge Columns</td><td>Columns are best built close to the source. Text.Combine skips the Unknown client's missing last name.</td></tr>
+        <tr><th scope="row">Drillthrough field</th><td>Client ID, with Keep all filters on</td><td>IDs are unique where names can repeat, and the selected year comes along.</td></tr>
+        <tr><th scope="row">Drillthrough button</th><td>Disabled until one client is selected, with a tooltip for each state</td><td>A right-click menu is easy to miss.</td></tr>
+        <tr><th scope="row">Client detail page</th><td>Hidden from the page list</td><td>It only makes sense for one client.</td></tr>
+        <tr><th scope="row">Navigation</th><td>A page navigator on every visible page; hidden pages left off</td><td>It keeps itself in step as pages are added, renamed or moved.</td></tr>
+        <tr><th scope="row">Year slicer</th><td>Synced and visible on Overview, Payments and Trading and revenue; not on Client detail</td><td>The drillthrough already passes the year.</td></tr>
+        <tr><th scope="row">Region chart and the KPI</th><td>Interaction set to None</td><td>The KPI's target is company-wide.</td></tr>
+        <tr><th scope="row">Region tooltip</th><td>A report page tooltip at 320 × 240, on the region chart</td><td>A region's acquisition numbers without leaving the page.</td></tr>
+        <tr><th scope="row">Trend toggle</th><td>Two stacked charts switched by bookmarks with Data off and Selected visuals, and a bookmark navigator</td><td>Switching views keeps the reader's year and leaves the rest of the page alone.</td></tr>
+        <tr><th scope="row">New pages</th><td>Set to 1280 × 720 by hand</td><td>Power BI Desktop now opens new pages at 1920 × 1080; the theme's text is set for 1280 × 720.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="source-links">Source: <a href="https://github.com/omar-shazly/omodos/tree/main/pbip">Power BI project (.pbip)</a>, including the report pages in <a href="https://github.com/omar-shazly/omodos/tree/main/pbip/ClientAnalytics.Report/definition/pages">definition/pages</a>, the bookmarks in <a href="https://github.com/omar-shazly/omodos/tree/main/pbip/ClientAnalytics.Report/definition/bookmarks">definition/bookmarks</a>, the Client Name step in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Client.tmdl">Client.tmdl</a> and the title measures in <a href="https://github.com/omar-shazly/omodos/blob/main/pbip/ClientAnalytics.SemanticModel/definition/tables/Key%20Measures.tmdl">Key Measures.tmdl</a> · <a href="../pbip/ClientAnalytics.pbix" download>.pbix copy (4.4 MB)</a></p>
   <h2 id="service">4. In the Power BI service <span class="status planned">Planned</span></h2>
   <p>A workspace with roles, scheduled refresh through a gateway, dynamic row-level security, sensitivity labels, an app with audiences, a dashboard with alerts, and endorsement.</p>
 

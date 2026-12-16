@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmarksMetadata/1.0.0/schema.json",
+  "items": [
+    {
+      "name": "d46979989d90e67da718",
+      "displayName": "Net deposits trend",
+      "children": [
+        "39b348eed5c570a6ec90",
+        "ae89200928b595bee763"
+      ]
+    }
+  ]
+}
